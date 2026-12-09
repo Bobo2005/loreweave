@@ -1,0 +1,7 @@
+gno = "0.9"
+
+use (
+	./p/nym-loreweave001/loreweave
+	./r/nym-loreweave001/loreweave
+	./r/nym-loreweave001/loreweave_quests
+)

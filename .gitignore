@@ -1,0 +1,7 @@
+# Local Gno upstream package cache for offline Windows gno test
+.gno-deps/
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+*.log
