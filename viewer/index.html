@@ -11,7 +11,7 @@
 <body>
   <div class="wrap">
     <nav>
-      <div class="brand">
+      <a class="brand" href="./index.html" data-nav="index.html">
         <svg width="38" height="38" viewBox="0 0 12 12" shape-rendering="crispEdges" style="border:2px solid #0d0d0d;border-radius:50%;background:#f6f5f1" aria-hidden="true">
           <rect x="3" y="1" width="6" height="2" fill="#d62828"/>
           <rect x="4" y="0" width="4" height="1" fill="#d62828"/>
@@ -23,13 +23,13 @@
           <rect x="4" y="10" width="4" height="1" fill="#e8e8e8"/>
         </svg>
         Loreweave <span class="badge">GNO.LAND</span>
-      </div>
+      </a>
       <div class="links">
-        <a href="#explore">Graph</a>
-        <a href="#codex">Codex</a>
-        <a href="#timeline">Timeline</a>
-        <a href="#proof">Leaderboard</a>
-        <a href="#how">How it works</a>
+        <a href="./graph.html" data-nav="graph.html">Graph</a>
+        <a href="./codex.html" data-nav="codex.html">Codex</a>
+        <a href="./timeline.html" data-nav="timeline.html">Timeline</a>
+        <a href="./leaderboard.html" data-nav="leaderboard.html">Leaderboard</a>
+        <a href="./how-it-works.html" data-nav="how-it-works.html">How it works</a>
         <a id="open-realm-link" class="btn blk" href="https://onyx.testnets.gno.land/r/nym-loreweave001/loreweave" target="_blank" rel="noopener">Open realm</a>
       </div>
     </nav>
@@ -39,8 +39,8 @@
         <h1>Write the lore. Vote it into Canon.</h1>
         <p>Loreweave is a permanent, collaborative knowledge graph on Gno.land. Communities create worlds, link characters, places and factions, and vote entities into immutable Canon. Checked by quorum, not guessed.</p>
         <div class="cta">
-          <a class="btn red" href="#explore">Explore the graph &rarr;</a>
-          <a href="#how" style="font-weight:700;color:inherit">See how Canon works</a>
+          <a class="btn red" href="./graph.html" data-nav="graph.html">Explore the graph &rarr;</a>
+          <a href="./how-it-works.html" data-nav="how-it-works.html" style="font-weight:700;color:inherit">See how Canon works</a>
         </div>
         <div class="mono sm">6 entity types. Directed relations. Built on Gno.land (Onyx Testnet).</div>
       </div>
@@ -95,77 +95,50 @@
       </div>
     </header>
 
-    <section id="explore">
-      <div class="sec-h">
-        <h2>The constellation.</h2>
-        <div class="pills" id="worlds"></div>
+    <section>
+      <div class="stats">
+        <div class="stat"><span class="mono sm">WORLDS</span><b id="stat-worlds">0</b></div>
+        <div class="stat"><span class="mono sm">ENTITIES</span><b id="stat-entities">0</b></div>
+        <div class="stat"><span class="mono sm">RELATIONS</span><b id="stat-relations">0</b></div>
+        <div class="stat"><span class="mono sm">LOCKED CANON</span><b id="stat-canon">0</b></div>
       </div>
-      <div class="mono sm" id="wdesc" style="margin:-10px 0 16px"></div>
-      <div class="tool">
-        <input type="search" id="q" placeholder="Search entities…" aria-label="Search entities">
-        <label><input type="checkbox" id="co"> Canon only</label>
-        <label><input type="checkbox" id="lb"> Always show edge labels</label>
-        <span class="sm">Drag nodes. Double-click to pin. Click to inspect.</span>
-      </div>
-      <div class="ex">
-        <div class="frame"><svg id="graph" viewBox="0 0 700 520"></svg></div>
-        <div class="frame insp" id="insp"></div>
-      </div>
-    </section>
 
-    <section id="codex">
       <div class="sec-h">
-        <h2>The codex.</h2>
-        <div class="pills" id="types"></div>
+        <h2>Explore Loreweave.</h2>
+        <span class="mono sm">Choose a view</span>
       </div>
-      <div class="grid" id="grid"></div>
-    </section>
-
-    <section id="timeline">
-      <div class="sec-h">
-        <h2>Timeline.</h2>
-        <span class="mono sm">Event entities, oldest first</span>
-      </div>
-      <div class="tl" id="tl"></div>
-    </section>
-
-    <section id="proof">
-      <div class="sec-h">
-        <h2>Proof-of-Lore.</h2>
-        <span class="mono sm" id="lb-note">Leaderboard snapshot</span>
-      </div>
-      <div class="frame scroll">
-        <table id="lb-t">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Address</th>
-              <th>Entities</th>
-              <th>Relations</th>
-              <th>Canon</th>
-              <th>Votes</th>
-              <th>Score</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="how">
-      <div class="sec-h"><h2>Four pillars.</h2></div>
-      <div class="pillars">
-        <div class="card"><span class="num">01</span><h3>Graph library</h3><p>AVL-backed, zero persistent maps, deterministic keys, O(log n + k) adjacency, JSON, AI-context and Markdown exporters.</p></div>
-        <div class="card"><span class="num">02</span><h3>Core realm</h3><p>Worlds, entities, relations. Quorum plus approval ratio voting. Once Canon, creators can no longer edit it.</p></div>
-        <div class="card"><span class="num">03</span><h3>Quest board</h3><p>An interrealm consumer that rejects any hero or place that is not Canon, on-chain.</p></div>
-        <div class="card"><span class="num">04</span><h3>Static viewer</h3><p>Zero-build static site that reads Gno.land over abci_query and draws the force graph. This page is its redesign.</p></div>
+      <div class="grid">
+        <a class="card card-link" href="./graph.html" data-nav="graph.html">
+          <span class="num">01</span>
+          <h3>The constellation</h3>
+          <p>Interactive force-directed graph with live Canon rings, edge labels, and node inspector.</p>
+        </a>
+        <a class="card card-link" href="./codex.html" data-nav="codex.html">
+          <span class="num">02</span>
+          <h3>The codex</h3>
+          <p>Browse and filter every character, place, event, item, concept, and faction on-chain.</p>
+        </a>
+        <a class="card card-link" href="./timeline.html" data-nav="timeline.html">
+          <span class="num">03</span>
+          <h3>Timeline</h3>
+          <p>Follow chronological event entities across worlds, from first founding to disputed history.</p>
+        </a>
+        <a class="card card-link" href="./leaderboard.html" data-nav="leaderboard.html">
+          <span class="num">04</span>
+          <h3>Proof-of-Lore</h3>
+          <p>Live contributor rankings rewarding entities, relations, Canon hits, and community votes.</p>
+        </a>
+        <a class="card card-link" href="./how-it-works.html" data-nav="how-it-works.html">
+          <span class="num">05</span>
+          <h3>How it works</h3>
+          <p>The four pillars, quorum + approval Canon locking rules, and live Onyx Testnet routes.</p>
+        </a>
       </div>
     </section>
 
     <footer class="mono" id="footer-note">Loreweave · Gnome Tavern Hackathon · Data shown is a snapshot of the seeded worlds.</footer>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

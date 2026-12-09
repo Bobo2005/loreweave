@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>How it works — Loreweave</title>
+  <meta name="description" content="How Loreweave works on Gno.land: AVL graph library, Canon quorum voting, interrealm quest board, and static viewer.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="./index.html" data-nav="index.html">
+        <svg width="38" height="38" viewBox="0 0 12 12" shape-rendering="crispEdges" style="border:2px solid #0d0d0d;border-radius:50%;background:#f6f5f1" aria-hidden="true">
+          <rect x="3" y="1" width="6" height="2" fill="#d62828"/>
+          <rect x="4" y="0" width="4" height="1" fill="#d62828"/>
+          <rect x="2" y="3" width="8" height="1" fill="#a31d1d"/>
+          <rect x="3" y="4" width="6" height="3" fill="#f2c9a0"/>
+          <rect x="4" y="5" width="1" height="1" fill="#0d0d0d"/>
+          <rect x="7" y="5" width="1" height="1" fill="#0d0d0d"/>
+          <rect x="3" y="7" width="6" height="3" fill="#e8e8e8"/>
+          <rect x="4" y="10" width="4" height="1" fill="#e8e8e8"/>
+        </svg>
+        Loreweave <span class="badge">GNO.LAND</span>
+      </a>
+      <div class="links">
+        <a href="./graph.html" data-nav="graph.html">Graph</a>
+        <a href="./codex.html" data-nav="codex.html">Codex</a>
+        <a href="./timeline.html" data-nav="timeline.html">Timeline</a>
+        <a href="./leaderboard.html" data-nav="leaderboard.html">Leaderboard</a>
+        <a href="./how-it-works.html" data-nav="how-it-works.html" aria-current="page">How it works</a>
+        <a id="open-realm-link" class="btn blk" href="https://onyx.testnets.gno.land/r/nym-loreweave001/loreweave" target="_blank" rel="noopener">Open realm</a>
+      </div>
+    </nav>
+
+    <div class="page-head">
+      <h1>Four pillars.</h1>
+      <p>Loreweave separates reusable graph storage, community Canon governance, interrealm game composability, and zero-build visualization.</p>
+    </div>
+
+    <section id="how" style="padding-top:24px">
+      <div class="pillars">
+        <div class="card"><span class="num">01</span><h3>Graph library</h3><p>AVL-backed, zero persistent maps, deterministic keys, O(log n + k) adjacency, JSON, AI-context and Markdown exporters.</p></div>
+        <div class="card"><span class="num">02</span><h3>Core realm</h3><p>Worlds, entities, relations. Quorum plus approval ratio voting. Once Canon, creators can no longer edit it.</p></div>
+        <div class="card"><span class="num">03</span><h3>Quest board</h3><p>An interrealm consumer that rejects any hero or place that is not Canon, on-chain.</p></div>
+        <div class="card"><span class="num">04</span><h3>Static viewer</h3><p>Zero-build static site that reads Gno.land over abci_query and draws the force graph, codex, timeline and leaderboard.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-h">
+        <h2>How Canon locks.</h2>
+        <span class="mono sm">Quorum + approval ratio</span>
+      </div>
+      <div class="pillars">
+        <div class="card">
+          <span class="chip draft">DRAFT</span>
+          <h3>1. Propose</h3>
+          <p>Anyone creates a character, place, event, item, concept, or faction inside a world. Creators can edit drafts freely while unverified.</p>
+        </div>
+        <div class="card">
+          <span class="chip">VOTE</span>
+          <h3>2. Vote (+1 / -1 / 0)</h3>
+          <p>Community members vote with 1-click Adena txlinks or gnokey. Flipping or retracting a vote cleanly adjusts scores without double-counting.</p>
+        </div>
+        <div class="card">
+          <span class="chip canon">CANON</span>
+          <h3>3. Lock forever</h3>
+          <p>When total votes reach world quorum and approval meets the threshold, Canon flips on permanently—blocking creator edits and unlocking interrealm quests.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-h">
+        <h2>Live on Onyx Testnet.</h2>
+        <span class="mono sm">Direct gnoweb &amp; machine routes</span>
+      </div>
+      <div class="row">
+        <a id="core-realm-link" class="btn red" href="https://onyx.testnets.gno.land/r/nym-loreweave001/loreweave" target="_blank" rel="noopener">Core Realm &rarr;</a>
+        <a id="quests-realm-link" class="btn blk" href="https://onyx.testnets.gno.land/r/nym-loreweave001/loreweave_quests" target="_blank" rel="noopener">Quest Board Realm</a>
+        <a id="create-route-link" class="btn" href="https://onyx.testnets.gno.land/r/nym-loreweave001/loreweave:create" target="_blank" rel="noopener">Create via txlink</a>
+        <a id="json-route-link" class="btn" href="https://onyx.testnets.gno.land/r/nym-loreweave001/loreweave:json" target="_blank" rel="noopener">/json export</a>
+        <a id="export-route-link" class="btn" href="https://onyx.testnets.gno.land/r/nym-loreweave001/loreweave:export" target="_blank" rel="noopener">/export Markdown</a>
+      </div>
+    </section>
+
+    <footer class="mono" id="footer-note">Loreweave · Gnome Tavern Hackathon · Live on Gno.land (Onyx Testnet).</footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

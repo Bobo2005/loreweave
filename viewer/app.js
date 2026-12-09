@@ -7,6 +7,7 @@
   const DEFAULTS = {
     rpc: "https://rpc.onyx.testnets.gno.land:443",
     realm: "gno.land/r/nym-loreweave001/loreweave",
+    questsRealm: "gno.land/r/nym-loreweave001/loreweave_quests",
     gnoweb: "https://onyx.testnets.gno.land",
     localGnoweb: "http://127.0.0.1:8888"
   };
@@ -97,6 +98,7 @@
   const config = {
     rpcUrl: initialRpc,
     realmPath: (params.get("realm") || DEFAULTS.realm).replace(/\/+$/, ""),
+    questsRealmPath: DEFAULTS.questsRealm,
     gnowebUrl: sanitizeHttpUrl(params.get("gnoweb"), isLocalRpc ? DEFAULTS.localGnoweb : DEFAULTS.gnoweb).replace(/\/+$/, "")
   };
 
@@ -125,8 +127,21 @@
       .replace(/'/g, "&#39;");
   }
 
-  function getRealmBaseUrl() {
-    const realmSubpath = config.realmPath.replace(/^gno\.land/, "");
+  function buildPageHref(pageFile, extraParams = {}) {
+    const next = new URLSearchParams();
+    ["rpc", "realm", "gnoweb"].forEach((k) => {
+      const v = params.get(k);
+      if (v) next.set(k, v);
+    });
+    Object.entries(extraParams).forEach(([k, v]) => {
+      if (v != null && v !== "" && v !== "all") next.set(k, String(v));
+    });
+    const qs = next.toString();
+    return qs ? `./${pageFile}?${qs}` : `./${pageFile}`;
+  }
+
+  function getRealmBaseUrl(realmPath = config.realmPath) {
+    const realmSubpath = realmPath.replace(/^gno\.land/, "");
     return `${config.gnowebUrl}${realmSubpath}`;
   }
 
@@ -299,6 +314,7 @@
   }
 
   function pills(el, items, key) {
+    if (!el) return;
     el.innerHTML = "";
     items.forEach(([v, l]) => {
       const b = document.createElement("button");
@@ -318,12 +334,30 @@
   }
 
   // =========================================================================
-  // Force-Directed Graph
+  // Stats Counters (if present on page)
   // =========================================================================
-  const svg = d3.select("#graph");
+  function renderStats() {
+    const worldsEl = $("#stat-worlds");
+    const entitiesEl = $("#stat-entities");
+    const relationsEl = $("#stat-relations");
+    const canonEl = $("#stat-canon");
+
+    if (worldsEl) worldsEl.textContent = String(state.worlds.length);
+    if (entitiesEl) entitiesEl.textContent = String(state.entities.length);
+    if (relationsEl) relationsEl.textContent = String(state.relations.length);
+    if (canonEl) canonEl.textContent = String(state.entities.filter((e) => e.is_canon).length);
+  }
+
+  // =========================================================================
+  // Force-Directed Graph (runs on pages with #graph)
+  // =========================================================================
   let sim = null;
 
   function graph() {
+    const graphEl = $("#graph");
+    if (!graphEl || typeof window.d3 === "undefined") return;
+
+    const svg = window.d3.select(graphEl);
     svg.selectAll("*").remove();
     if (sim) sim.stop();
 
@@ -427,7 +461,7 @@
       .on("mouseover", (_, d) => hl(d.id))
       .on("mouseout", () => hl())
       .call(
-        d3
+        window.d3
           .drag()
           .on("start", (ev, d) => {
             if (!ev.active) sim.alphaTarget(0.3).restart();
@@ -468,13 +502,13 @@
       return start + (span * idx) / (worldIds.length - 1);
     };
 
-    sim = d3
+    sim = window.d3
       .forceSimulation(ns)
-      .force("link", d3.forceLink(ls).id((d) => d.id).distance(130))
-      .force("charge", d3.forceManyBody().strength(-520))
-      .force("collide", d3.forceCollide(48))
-      .force("x", d3.forceX(cx).strength(0.12))
-      .force("y", d3.forceY(250).strength(0.08))
+      .force("link", window.d3.forceLink(ls).id((d) => d.id).distance(130))
+      .force("charge", window.d3.forceManyBody().strength(-520))
+      .force("collide", window.d3.forceCollide(48))
+      .force("x", window.d3.forceX(cx).strength(0.12))
+      .force("y", window.d3.forceY(250).strength(0.08))
       .on("tick", () => {
         ns.forEach((d) => {
           d.x = Math.max(40, Math.min(660, d.x));
@@ -501,10 +535,12 @@
   }
 
   // =========================================================================
-  // Inspector Panel
+  // Inspector Panel (runs on pages with #insp)
   // =========================================================================
   function insp() {
     const el = $("#insp");
+    if (!el) return;
+
     const e = state.sel && byId(state.sel);
     if (!e) {
       el.innerHTML =
@@ -584,25 +620,39 @@
   // Codex, Timeline & Leaderboard Views
   // =========================================================================
   function codex() {
+    const gridEl = $("#grid");
+    if (!gridEl) return;
+
+    const hasGraphOnPage = Boolean($("#graph"));
     const items = vis();
-    $("#grid").innerHTML =
+    gridEl.innerHTML =
       items
         .map(
           (e) =>
-            `<div class="card" data-id="${escapeHtml(e.id)}">${ico(e.type)}<h3>${escapeHtml(e.name)}</h3><span class="chip ${e.is_canon ? "canon" : "draft"}">${e.is_canon ? "CANON" : "DRAFT"}</span><span class="chip">${escapeHtml(wname(e.world_id))}</span><p style="margin-top:10px">${escapeHtml(e.description || "")}</p></div>`
+            `<div class="card" data-id="${escapeHtml(e.id)}" data-world="${escapeHtml(e.world_id)}">${ico(e.type)}<h3>${escapeHtml(e.name)}</h3><span class="chip ${e.is_canon ? "canon" : "draft"}">${e.is_canon ? "CANON" : "DRAFT"}</span><span class="chip">${escapeHtml(wname(e.world_id))}</span><p style="margin-top:10px">${escapeHtml(e.description || "")}</p></div>`
         )
         .join("") || '<p class="sm">Nothing matches.</p>';
 
-    document.querySelectorAll("#grid .card").forEach((c) => {
+    gridEl.querySelectorAll(".card").forEach((c) => {
       c.onclick = () => {
-        state.sel = c.dataset.id;
-        draw();
-        $("#explore").scrollIntoView();
+        if (hasGraphOnPage) {
+          state.sel = c.dataset.id;
+          draw();
+          $("#explore").scrollIntoView();
+        } else {
+          window.location.href = buildPageHref("graph.html", {
+            world: state.w !== "all" ? state.w : "",
+            entity: c.dataset.id
+          });
+        }
       };
     });
   }
 
   function timeline() {
+    const tlEl = $("#tl");
+    if (!tlEl) return;
+
     const ev = vis().filter((e) => (e.type || "").toLowerCase() === "event");
     const parseNum = (s) => parseInt(String(s || "").replace(/\D/g, ""), 10) || 0;
     ev.sort((a, b) => {
@@ -610,17 +660,22 @@
       return parseNum(a.id) - parseNum(b.id);
     });
 
-    $("#tl").innerHTML =
+    tlEl.innerHTML =
       ev
         .map((e) => {
-          const meta = e.year ? `${escapeHtml(e.year)} · ${escapeHtml(wname(e.world_id))}` : `${escapeHtml(e.id)} · ${escapeHtml(wname(e.world_id))}`;
-          return `<div class="ev ${e.is_canon ? "c" : ""}"><span class="mono sm">${meta}</span><h3 class="hd" style="font-size:22px">${escapeHtml(e.name)}</h3><span class="chip ${e.is_canon ? "canon" : "draft"}">${e.is_canon ? "CANON" : "DRAFT"}</span><p style="margin:6px 0 0">${escapeHtml(e.description || "")}</p></div>`;
+          const meta = e.year
+            ? `${escapeHtml(e.year)} · ${escapeHtml(wname(e.world_id))}`
+            : `${escapeHtml(e.id)} · ${escapeHtml(wname(e.world_id))}`;
+          const inspectHref = buildPageHref("graph.html", { entity: e.id });
+          return `<div class="ev ${e.is_canon ? "c" : ""}"><span class="mono sm">${meta}</span><h3 class="hd" style="font-size:22px"><a href="${escapeHtml(inspectHref)}" style="color:inherit;text-decoration:none">${escapeHtml(e.name)}</a></h3><span class="chip ${e.is_canon ? "canon" : "draft"}">${e.is_canon ? "CANON" : "DRAFT"}</span><p style="margin:6px 0 0">${escapeHtml(e.description || "")}</p></div>`;
         })
         .join("") || '<p class="sm">No events in this view.</p>';
   }
 
   function renderLeaderboard() {
     const tbody = $("#lb-t tbody");
+    if (!tbody) return;
+
     if (!state.leaderboard.length) {
       tbody.innerHTML = '<tr><td colspan="7" class="sm">No contributors yet.</td></tr>';
       return;
@@ -637,15 +692,19 @@
     pills($("#worlds"), [["all", "All worlds"], ...state.worlds.map((w) => [w.id, w.name])], "w");
     pills($("#types"), [["all", "All"], ...Object.keys(TYPES).map((t) => [t, t])], "t");
 
-    const w = getWorld(state.w);
-    $("#wdesc").textContent = w
-      ? `${w.description} Canon rule: quorum ${w.canon_quorum} · ${w.canon_approval_pct}% approval.`
-      : `${state.worlds.length} live world${state.worlds.length === 1 ? "" : "s"}. Canon rules differ per world.`;
+    const wdescEl = $("#wdesc");
+    if (wdescEl) {
+      const w = getWorld(state.w);
+      wdescEl.textContent = w
+        ? `${w.description} Canon rule: quorum ${w.canon_quorum} · ${w.canon_approval_pct}% approval.`
+        : `${state.worlds.length} live world${state.worlds.length === 1 ? "" : "s"}. Canon rules differ per world.`;
+    }
 
     if (state.sel && !vis().some((e) => e.id === state.sel)) {
       state.sel = null;
     }
 
+    renderStats();
     graph();
     insp();
     codex();
@@ -656,42 +715,50 @@
   // Live On-Chain Data Loader
   // =========================================================================
   async function loadLiveChainData() {
-    const [graphRes, lbRes] = await Promise.allSettled([
-      queryRender("json"),
-      queryRender("leaderboard")
-    ]);
+    const needsGraph = Boolean(
+      $("#graph") || $("#insp") || $("#grid") || $("#tl") || $("#stat-worlds") || $("#worlds")
+    );
+    const needsLeaderboard = Boolean($("#lb-t"));
 
+    const tasks = [];
+    if (needsGraph) tasks.push(queryRender("json").then((v) => ({ kind: "json", value: v })));
+    if (needsLeaderboard) tasks.push(queryRender("leaderboard").then((v) => ({ kind: "lb", value: v })));
+    if (tasks.length === 0) return;
+
+    const results = await Promise.allSettled(tasks);
     let updated = false;
 
-    if (graphRes.status === "fulfilled") {
-      try {
-        const parsed = JSON.parse(graphRes.value);
-        if (Array.isArray(parsed.worlds) && parsed.worlds.length > 0) {
-          state.worlds = parsed.worlds;
-        }
-        if (Array.isArray(parsed.entities)) {
-          state.entities = parsed.entities;
-        }
-        if (Array.isArray(parsed.relations)) {
-          state.relations = parsed.relations;
-        }
-        state.isLive = true;
-        updated = true;
+    for (const r of results) {
+      if (r.status !== "fulfilled") continue;
+      if (r.value.kind === "json") {
+        try {
+          const parsed = JSON.parse(r.value.value);
+          if (Array.isArray(parsed.worlds) && parsed.worlds.length > 0) {
+            state.worlds = parsed.worlds;
+          }
+          if (Array.isArray(parsed.entities)) {
+            state.entities = parsed.entities;
+          }
+          if (Array.isArray(parsed.relations)) {
+            state.relations = parsed.relations;
+          }
+          state.isLive = true;
+          updated = true;
 
-        // Validate initial world param against live worlds
-        if (state.w !== "all" && !state.worlds.some((w) => w.id === state.w)) {
-          state.w = "all";
+          if (state.w !== "all" && !state.worlds.some((w) => w.id === state.w)) {
+            state.w = "all";
+          }
+        } catch (err) {
+          console.warn("Failed to parse live graph JSON; keeping fallback snapshot.", err);
         }
-      } catch (err) {
-        console.warn("Failed to parse live graph JSON; keeping fallback snapshot.", err);
-      }
-    }
-
-    if (lbRes.status === "fulfilled") {
-      const parsedRows = parseLeaderboardMarkdown(lbRes.value);
-      if (parsedRows.length > 0) {
-        state.leaderboard = parsedRows;
-        renderLeaderboard();
+      } else if (r.value.kind === "lb") {
+        const parsedRows = parseLeaderboardMarkdown(r.value.value);
+        if (parsedRows.length > 0) {
+          state.leaderboard = parsedRows;
+          renderLeaderboard();
+          state.isLive = true;
+          updated = true;
+        }
       }
     }
 
@@ -707,29 +774,59 @@
   }
 
   // =========================================================================
-  // Event Bindings & Boot
+  // Shared Navigation & Event Bindings
   // =========================================================================
-  const openRealmLink = $("#open-realm-link");
-  if (openRealmLink) {
-    openRealmLink.href = getRealmBaseUrl();
+  function wireLinks() {
+    document.querySelectorAll("a[data-nav]").forEach((a) => {
+      const page = a.getAttribute("data-nav");
+      if (page) a.href = buildPageHref(page);
+    });
+
+    const openRealmLink = $("#open-realm-link");
+    if (openRealmLink) openRealmLink.href = getRealmBaseUrl();
+
+    const coreRealmLink = $("#core-realm-link");
+    if (coreRealmLink) coreRealmLink.href = getRealmBaseUrl();
+
+    const questsRealmLink = $("#quests-realm-link");
+    if (questsRealmLink) questsRealmLink.href = getRealmBaseUrl(config.questsRealmPath);
+
+    const jsonRouteLink = $("#json-route-link");
+    if (jsonRouteLink) jsonRouteLink.href = getGnowebRoute("json");
+
+    const exportRouteLink = $("#export-route-link");
+    if (exportRouteLink) exportRouteLink.href = getGnowebRoute("export");
+
+    const createRouteLink = $("#create-route-link");
+    if (createRouteLink) createRouteLink.href = getGnowebRoute("create");
   }
 
-  $("#q").oninput = (e) => {
-    state.q = e.target.value.toLowerCase();
-    draw();
-  };
+  wireLinks();
 
-  $("#co").onchange = (e) => {
-    state.co = e.target.checked;
-    draw();
-  };
+  const qInput = $("#q");
+  if (qInput) {
+    qInput.oninput = (e) => {
+      state.q = e.target.value.toLowerCase();
+      draw();
+    };
+  }
 
-  $("#lb").onchange = (e) => {
-    state.lb = e.target.checked;
-    draw();
-  };
+  const coInput = $("#co");
+  if (coInput) {
+    coInput.onchange = (e) => {
+      state.co = e.target.checked;
+      draw();
+    };
+  }
 
-  // Render immediately with snapshot, then hydrate with live on-chain state
+  const lbInput = $("#lb");
+  if (lbInput) {
+    lbInput.onchange = (e) => {
+      state.lb = e.target.checked;
+      draw();
+    };
+  }
+
   renderLeaderboard();
   draw();
   loadLiveChainData();

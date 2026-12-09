@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Codex — Loreweave</title>
+  <meta name="description" content="Browse every character, place, event, item, concept, and faction stored on-chain in Loreweave.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="./index.html" data-nav="index.html">
+        <svg width="38" height="38" viewBox="0 0 12 12" shape-rendering="crispEdges" style="border:2px solid #0d0d0d;border-radius:50%;background:#f6f5f1" aria-hidden="true">
+          <rect x="3" y="1" width="6" height="2" fill="#d62828"/>
+          <rect x="4" y="0" width="4" height="1" fill="#d62828"/>
+          <rect x="2" y="3" width="8" height="1" fill="#a31d1d"/>
+          <rect x="3" y="4" width="6" height="3" fill="#f2c9a0"/>
+          <rect x="4" y="5" width="1" height="1" fill="#0d0d0d"/>
+          <rect x="7" y="5" width="1" height="1" fill="#0d0d0d"/>
+          <rect x="3" y="7" width="6" height="3" fill="#e8e8e8"/>
+          <rect x="4" y="10" width="4" height="1" fill="#e8e8e8"/>
+        </svg>
+        Loreweave <span class="badge">GNO.LAND</span>
+      </a>
+      <div class="links">
+        <a href="./graph.html" data-nav="graph.html">Graph</a>
+        <a href="./codex.html" data-nav="codex.html" aria-current="page">Codex</a>
+        <a href="./timeline.html" data-nav="timeline.html">Timeline</a>
+        <a href="./leaderboard.html" data-nav="leaderboard.html">Leaderboard</a>
+        <a href="./how-it-works.html" data-nav="how-it-works.html">How it works</a>
+        <a id="open-realm-link" class="btn blk" href="https://onyx.testnets.gno.land/r/nym-loreweave001/loreweave" target="_blank" rel="noopener">Open realm</a>
+      </div>
+    </nav>
+
+    <section id="codex" style="padding-top:26px">
+      <div class="sec-h">
+        <h1>The codex.</h1>
+        <div class="pills" id="worlds"></div>
+      </div>
+      <div class="mono sm" id="wdesc" style="margin:-10px 0 16px"></div>
+      <div class="tool">
+        <input type="search" id="q" placeholder="Search entities…" aria-label="Search entities">
+        <label><input type="checkbox" id="co"> Canon only</label>
+        <span class="sm">Click any card to inspect it in the graph.</span>
+      </div>
+      <div class="pills" id="types" style="margin-bottom:20px"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <footer class="mono" id="footer-note">Loreweave · Gnome Tavern Hackathon · Data shown is a snapshot of the seeded worlds.</footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
