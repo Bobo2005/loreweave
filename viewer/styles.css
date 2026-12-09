@@ -51,6 +51,7 @@ body {
   color: var(--ink);
   font-family: Inter, system-ui, sans-serif;
   line-height: 1.5;
+  overflow-x: clip;
 }
 
 .wrap {
@@ -81,6 +82,22 @@ nav {
   padding: 18px 0;
   gap: 12px;
   flex-wrap: wrap;
+  position: relative;
+}
+
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 700 13px 'Space Mono', monospace;
+  text-transform: uppercase;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
 }
 
 .brand {
@@ -331,11 +348,13 @@ section {
   height: 520px;
   display: block;
   cursor: grab;
+  touch-action: none;
 }
 
 .insp {
   padding: 22px;
   min-height: 520px;
+  overflow-wrap: anywhere;
 }
 
 .insp h3 {
@@ -433,7 +452,7 @@ section {
 /* Codex Grid */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   gap: 18px;
 }
 
@@ -444,6 +463,7 @@ section {
   padding: 18px;
   cursor: pointer;
   transition: transform 0.1s;
+  overflow-wrap: anywhere;
 }
 
 .card:hover {
@@ -524,13 +544,19 @@ td {
 
 .scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 6px;
+}
+
+th,
+td {
+  white-space: nowrap;
 }
 
 /* Pillars */
 .pillars {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
   gap: 18px;
 }
 
@@ -603,10 +629,22 @@ footer {
   display: none;
 }
 
-@media (max-width: 860px) {
+/* Tablet & smaller desktop */
+@media (max-width: 960px) {
   .hero,
   .ex {
     grid-template-columns: 1fr;
+  }
+
+  .hero {
+    gap: 28px;
+    padding: 20px 0 42px;
+  }
+
+  .art {
+    max-width: 460px;
+    width: 100%;
+    margin: 0 auto;
   }
 
   .insp {
@@ -614,6 +652,169 @@ footer {
   }
 
   #graph {
-    height: 420px;
+    height: 440px;
+  }
+}
+
+/* Mobile navigation & layout */
+@media (max-width: 768px) {
+  .wrap {
+    padding: 0 16px;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  nav .links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 16px;
+    margin-top: 8px;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    background: var(--card);
+  }
+
+  nav.nav-open .links {
+    display: flex;
+  }
+
+  nav .links a {
+    padding: 8px 12px;
+    border-radius: 12px;
+  }
+
+  nav .links .btn {
+    justify-content: center;
+    margin-top: 4px;
+    box-shadow: none;
+  }
+
+  section {
+    padding: 32px 0;
+  }
+
+  .sec-h {
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .tool input[type="search"] {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .stat {
+    padding: 14px;
+  }
+
+  .stat b {
+    font-size: 28px;
+  }
+
+  #graph {
+    height: 380px;
+  }
+}
+
+/* Compact phones */
+@media (max-width: 480px) {
+  .brand {
+    font-size: 18px;
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 10vw, 44px);
+  }
+
+  .hero p {
+    font-size: 15.5px;
+    margin: 16px 0;
+  }
+
+  .cta {
+    gap: 16px;
+    margin: 20px 0 12px;
+  }
+
+  .btn {
+    font-size: 14px;
+    padding: 10px 16px;
+    box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink);
+  }
+
+  .frame {
+    border-width: 3px;
+    border-radius: 22px;
+    box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--ink), 0 16px 28px -14px rgba(0, 0, 0, 0.35);
+  }
+
+  .stamp {
+    font-size: 10px;
+  }
+
+  .pill,
+  .tab {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+
+  .insp {
+    padding: 16px;
+  }
+
+  .insp h3 {
+    font-size: 22px;
+  }
+
+  #graph {
+    height: 340px;
+  }
+
+  .tl {
+    margin-left: 8px;
+    padding-left: 20px;
+  }
+
+  .tl .ev:before {
+    left: -31px;
+    width: 16px;
+    height: 16px;
+  }
+
+  table {
+    font-size: 13.5px;
+  }
+
+  th,
+  td {
+    padding: 9px 10px;
+  }
+
+  .page-head {
+    padding: 18px 0 6px;
+  }
+
+  .page-head h1 {
+    font-size: clamp(30px, 9vw, 40px);
+  }
+
+  .page-head p {
+    font-size: 15px;
+  }
+
+  footer {
+    padding: 28px 0 42px;
+    font-size: 12px;
   }
 }

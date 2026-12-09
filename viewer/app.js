@@ -801,7 +801,42 @@
     if (createRouteLink) createRouteLink.href = getGnowebRoute("create");
   }
 
+  function wireMobileNav() {
+    const nav = $("nav");
+    const toggle = $(".nav-toggle");
+    if (!nav || !toggle) return;
+
+    const setOpen = (open) => {
+      nav.classList.toggle("nav-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "Close" : "Menu";
+    };
+
+    toggle.addEventListener("click", () => {
+      setOpen(!nav.classList.contains("nav-open"));
+    });
+
+    document.addEventListener("click", (ev) => {
+      if (nav.classList.contains("nav-open") && !nav.contains(ev.target)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && nav.classList.contains("nav-open")) {
+        setOpen(false);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768 && nav.classList.contains("nav-open")) {
+        setOpen(false);
+      }
+    });
+  }
+
   wireLinks();
+  wireMobileNav();
 
   const qInput = $("#q");
   if (qInput) {
