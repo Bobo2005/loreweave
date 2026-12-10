@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quests — Loreweave</title>
+  <meta name="description" content="Canon-Gated Quest Board demonstrating live Gno.land interrealm composability with r/nym-loreweave001/loreweave_quests.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="./index.html" data-nav="index.html">
+        <svg width="38" height="38" viewBox="0 0 12 12" shape-rendering="crispEdges" style="border:2px solid #0d0d0d;border-radius:50%;background:#f6f5f1" aria-hidden="true">
+          <rect x="3" y="1" width="6" height="2" fill="#d62828"/>
+          <rect x="4" y="0" width="4" height="1" fill="#d62828"/>
+          <rect x="2" y="3" width="8" height="1" fill="#a31d1d"/>
+          <rect x="3" y="4" width="6" height="3" fill="#f2c9a0"/>
+          <rect x="4" y="5" width="1" height="1" fill="#0d0d0d"/>
+          <rect x="7" y="5" width="1" height="1" fill="#0d0d0d"/>
+          <rect x="3" y="7" width="6" height="3" fill="#e8e8e8"/>
+          <rect x="4" y="10" width="4" height="1" fill="#e8e8e8"/>
+        </svg>
+        Loreweave <span class="badge">GNO.LAND</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <div class="links" id="nav-links">
+        <a href="./graph.html" data-nav="graph.html">Graph</a>
+        <a href="./codex.html" data-nav="codex.html">Codex</a>
+        <a href="./timeline.html" data-nav="timeline.html">Timeline</a>
+        <a href="./quests.html" data-nav="quests.html" aria-current="page">Quests</a>
+        <a href="./create.html" data-nav="create.html">Create</a>
+        <a href="./leaderboard.html" data-nav="leaderboard.html">Leaderboard</a>
+        <a href="./how-it-works.html" data-nav="how-it-works.html">How it works</a>
+        <div class="wallet-wrap" id="wallet-wrap"></div>
+        <a id="open-realm-link" class="btn blk" href="https://onyx.testnets.gno.land/r/nym-loreweave001/loreweave" target="_blank" rel="noopener">Open realm</a>
+      </div>
+    </nav>
+
+    <div class="page-head">
+      <h1>Canon-gated quests.</h1>
+      <p>Live interrealm composability: <code>r/nym-loreweave001/loreweave_quests</code> imports Loreweave directly and enforces <code>loreweave.IsCanon(...)</code> on-chain—rejecting any Draft hero or place.</p>
+    </div>
+
+    <section id="quests-section" style="padding-top:24px">
+      <div class="quest-layout">
+        <div>
+          <div class="sec-h" style="margin-bottom:14px">
+            <h2>Active Quests.</h2>
+            <span class="mono sm" id="quests-status">Querying Quest Board…</span>
+          </div>
+          <div id="active-quests"></div>
+
+          <div class="sec-h" style="margin:30px 0 14px">
+            <h2>Completed Quests.</h2>
+            <a id="quests-realm-link" class="mono sm" href="https://onyx.testnets.gno.land/r/nym-loreweave001/loreweave_quests" target="_blank" rel="noopener">Open on gnoweb &rarr;</a>
+          </div>
+          <div id="completed-quests"></div>
+        </div>
+
+        <div class="frame studio-panel" style="margin-top:0">
+          <div class="sec-h" style="margin-bottom:14px">
+            <h2>Post Quest.</h2>
+            <span class="chip canon">CANON ONLY</span>
+          </div>
+          <form id="form-create-quest">
+            <div class="form-field">
+              <label for="cq-world">World</label>
+              <select id="cq-world" required></select>
+            </div>
+            <div class="form-field">
+              <label for="cq-title">Quest Title</label>
+              <input id="cq-title" type="text" required maxlength="100" placeholder="e.g. Defend the Whispering Woods">
+            </div>
+            <div class="form-field">
+              <label for="cq-desc">Quest Description</label>
+              <textarea id="cq-desc" required maxlength="1000" placeholder="Describe the mission and stakes."></textarea>
+            </div>
+            <div class="form-field">
+              <label for="cq-hero">Hero (Character)</label>
+              <select id="cq-hero" required></select>
+            </div>
+            <div class="form-field">
+              <label for="cq-place">Destination (Place)</label>
+              <select id="cq-place" required></select>
+            </div>
+            <div class="rule-preview mono" id="cq-canon-check">
+              Select a Canon Character and Canon Place from the same world.
+            </div>
+            <div class="row">
+              <button type="submit" class="btn red">Post Quest via Adena &rarr;</button>
+              <a id="cq-gnoweb-fallback" class="btn" href="#" target="_blank" rel="noopener">Sign on gnoweb</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mono" id="footer-note">Loreweave · Gnome Tavern Hackathon · Data shown is a snapshot of the seeded worlds.</footer>
+  </div>
+
+  <script src="./wallet.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -302,6 +302,7 @@ section {
 }
 
 @media (prefers-color-scheme: dark) {
+
   :root:not([data-theme="light"]) .tab.on,
   :root:not([data-theme="light"]) .pill.on {
     background: var(--lime);
@@ -629,10 +630,307 @@ footer {
   display: none;
 }
 
+/* Wallet Widget */
+.wallet-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.wallet-btn {
+  padding: 9px 15px;
+  font-size: 13.5px;
+  box-shadow: none;
+}
+
+.wallet-btn.connected {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.wallet-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lime);
+  border: 2px solid #0d0d0d;
+  flex-shrink: 0;
+}
+
+.wallet-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  min-width: 240px;
+  padding: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.45);
+}
+
+.wallet-wrap.open .wallet-menu {
+  display: block;
+}
+
+.wallet-addr-full {
+  word-break: break-all;
+  margin-bottom: 6px;
+}
+
+.wallet-menu-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.wallet-disc {
+  background: var(--red);
+  color: #fff;
+}
+
+/* Permanent Canon Lock Box */
+.canon-lock {
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--gold);
+  color: #0d0d0d;
+  padding: 10px 12px;
+  margin: 12px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Relation Voting Cards */
+.rel-item {
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 9px 11px;
+  margin: 8px 0;
+}
+
+.rel-item .rel-jump {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px Inter, sans-serif;
+  padding: 0;
+  cursor: pointer;
+}
+
+.rel-item .rel-jump b {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--purple);
+}
+
+:root[data-theme="dark"] .rel-item .rel-jump b {
+  color: var(--lime);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rel-item .rel-jump b {
+    color: var(--lime);
+  }
+}
+
+.rel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1.5px dashed var(--dot);
+}
+
+.rel-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rel-votes {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.vbtn {
+  font: 700 12px 'Space Mono', monospace;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 3px 8px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.vbtn:hover {
+  background: var(--lime);
+  color: #0d0d0d;
+}
+
+.vbtn.down:hover {
+  background: var(--red);
+  color: #fff;
+}
+
+.vbtn:disabled,
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Inline Draft Editor */
+.edit-form {
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 14px;
+  margin: 12px 0;
+  background: var(--bg);
+}
+
+.edit-form .field {
+  margin-bottom: 10px;
+}
+
+.edit-form label {
+  display: block;
+  font: 700 11.5px 'Space Mono', monospace;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.edit-form input,
+.edit-form textarea {
+  width: 100%;
+  font: 600 13.5px Inter, sans-serif;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 8px 11px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.edit-form textarea {
+  min-height: 78px;
+  resize: vertical;
+}
+
+/* Toast Notification */
+.lw-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 90;
+  width: min(360px, calc(100vw - 32px));
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 13px 15px;
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--ink), 0 18px 30px -14px rgba(0, 0, 0, 0.45);
+  display: none;
+}
+
+.lw-toast.open {
+  display: block;
+}
+
+.lw-toast.tone-success {
+  border-color: var(--ink);
+  background: var(--lime);
+  color: #0d0d0d;
+}
+
+.lw-toast.tone-success .lw-toast-detail {
+  color: #0d0d0d;
+}
+
+.lw-toast.tone-error {
+  background: var(--red);
+  color: #fff;
+}
+
+.lw-toast.tone-error .lw-toast-detail {
+  color: #fff;
+}
+
+.lw-toast-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lw-toast-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lw-toast-detail {
+  margin-top: 4px;
+  word-break: break-word;
+}
+
+.lw-toast-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+/* Adena Install Modal */
+.lw-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(13, 13, 13, 0.72);
+  display: none;
+  place-items: center;
+  padding: 18px;
+}
+
+.lw-modal-backdrop.open {
+  display: grid;
+}
+
+.lw-modal-box {
+  width: min(460px, 100%);
+  padding: 22px;
+}
+
+.lw-modal-box h3 {
+  font-size: 26px;
+  margin: 12px 0 8px;
+}
+
+.lw-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 /* Tablet & smaller desktop */
 @media (max-width: 960px) {
+
   .hero,
-  .ex {
+  .ex,
+  .quest-layout {
     grid-template-columns: 1fr;
   }
 
@@ -694,6 +992,19 @@ footer {
     box-shadow: none;
   }
 
+  nav .links .wallet-wrap {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  nav .links .wallet-menu {
+    position: static;
+    margin-top: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+
   section {
     padding: 32px 0;
   }
@@ -720,6 +1031,14 @@ footer {
 
   .stat b {
     font-size: 28px;
+  }
+
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-panel {
+    padding: 18px;
   }
 
   #graph {

@@ -105,6 +105,7 @@
   const state = {
     w: params.get("world") || "all",
     sel: params.get("entity") || null,
+    editingId: null,
     q: "",
     co: false,
     lb: false,
@@ -158,6 +159,31 @@
     return `${getRealmBaseUrl()}$help&${q.toString()}`;
   }
 
+  function getRelationVoteUrl(relId, voteValue) {
+    const q = new URLSearchParams({
+      func: "VoteRelation",
+      relID: relId,
+      vote: String(voteValue)
+    });
+    return `${getRealmBaseUrl()}$help&${q.toString()}`;
+  }
+
+  function getEditEntityUrl(entity) {
+    const q = new URLSearchParams({
+      func: "UpdateEntity",
+      entityID: entity.id,
+      name: entity.name || "",
+      desc: entity.description || "",
+      tagsCSV: Array.isArray(entity.tags) ? entity.tags.join(",") : ""
+    });
+    return `${getRealmBaseUrl()}$help&${q.toString()}`;
+  }
+
+  function refreshAfterTx() {
+    loadLiveChainData();
+    setTimeout(() => loadLiveChainData(), 1600);
+  }
+
   function getTypeMeta(type) {
     return TYPES[(type || "").toLowerCase()] || ["?", "#9a9a9a"];
   }
@@ -206,8 +232,9 @@
     return new TextDecoder("utf-8").decode(bytes);
   }
 
-  async function queryRender(renderPath) {
-    const fullQuery = `${config.realmPath}:${renderPath}`;
+  async function queryRenderFor(realmPath, renderPath) {
+    const cleanRealm = String(realmPath || "").replace(/\/+$/, "");
+    const fullQuery = renderPath ? `${cleanRealm}:${renderPath}` : `${cleanRealm}:`;
     const endpoint = config.rpcUrl.replace(/\/+$/, "");
 
     const payload = {
@@ -255,6 +282,100 @@
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  function queryRender(renderPath) {
+    return queryRenderFor(config.realmPath, renderPath);
+  }
+
+  function notifyProofOfLore(title, detail) {
+    if (!window.LoreweaveWallet) return;
+    window.LoreweaveWallet.showToast(title, detail, "success", 6000, {
+      label: "View Proof-of-Lore Leaderboard →",
+      href: buildPageHref("leaderboard.html")
+    });
+  }
+
+  function openAIContextModal(entity) {
+    let backdrop = document.getElementById("lw-context-modal");
+    if (!backdrop) {
+      backdrop = document.createElement("div");
+      backdrop.id = "lw-context-modal";
+      backdrop.className = "lw-modal-backdrop";
+      backdrop.setAttribute("role", "dialog");
+      backdrop.setAttribute("aria-modal", "true");
+      document.body.appendChild(backdrop);
+
+      backdrop.addEventListener("click", (ev) => {
+        if (ev.target === backdrop) backdrop.classList.remove("open");
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && backdrop.classList.contains("open")) {
+          backdrop.classList.remove("open");
+        }
+      });
+    }
+
+    const contextUrl = getGnowebRoute(`context/${encodeURIComponent(entity.id)}`);
+    const jsonUrl = getGnowebRoute("json");
+
+    backdrop.innerHTML = `
+      <div class="frame lw-modal-box wide">
+        <div class="lw-modal-head">
+          <span class="chip canon">AI / GNOMCP CONTEXT</span>
+          <button type="button" class="chip lw-ctx-close" style="cursor:pointer">close</button>
+        </div>
+        <h3>${escapeHtml(entity.name)} <span class="mono sm">(${escapeHtml(entity.id)})</span></h3>
+        <pre class="lw-code" id="lw-ctx-body">Fetching deterministic 1-hop Canon brief from vm/qrender…</pre>
+        <div class="row" style="margin:6px 0 0">
+          <button type="button" class="btn blk" id="lw-ctx-copy">Copy Markdown</button>
+          <button type="button" class="btn" id="lw-ctx-json">Copy /json URL</button>
+          <a class="btn" href="${escapeHtml(contextUrl)}" target="_blank" rel="noopener">Open on gnoweb &rarr;</a>
+        </div>
+      </div>
+    `;
+
+    const closeBtn = backdrop.querySelector(".lw-ctx-close");
+    if (closeBtn) closeBtn.onclick = () => backdrop.classList.remove("open");
+
+    const bodyEl = backdrop.querySelector("#lw-ctx-body");
+    const copyBtn = backdrop.querySelector("#lw-ctx-copy");
+    const jsonBtn = backdrop.querySelector("#lw-ctx-json");
+
+    if (copyBtn) {
+      copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(bodyEl.textContent || "");
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => (copyBtn.textContent = "Copy Markdown"), 1300);
+        } catch (_) {}
+      };
+    }
+
+    if (jsonBtn) {
+      jsonBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(jsonUrl);
+          jsonBtn.textContent = "Copied /json URL!";
+          setTimeout(() => (jsonBtn.textContent = "Copy /json URL"), 1300);
+        } catch (_) {}
+      };
+    }
+
+    backdrop.classList.add("open");
+
+    queryRender(`context/${encodeURIComponent(entity.id)}`)
+      .then((md) => {
+        bodyEl.textContent = md;
+      })
+      .catch((err) => {
+        bodyEl.textContent =
+          `# Loreweave AI Context (Fallback)\n\n` +
+          `Entity: ${entity.name} (${entity.id})\n` +
+          `World: ${wname(entity.world_id)} | Type: ${entity.type} | Canon: ${entity.is_canon}\n` +
+          `Description: ${entity.description || ""}\n\n` +
+          `(Live RPC error: ${err && err.message ? err.message : err})`;
+      });
   }
 
   function parseLeaderboardMarkdown(md) {
@@ -560,17 +681,81 @@
     const out = state.relations.filter((r) => r.from_id === e.id);
     const inn = state.relations.filter((r) => r.to_id === e.id);
 
-    const renderRelBtn = (r, targetId, dir) => {
+    const wallet = window.LoreweaveWallet ? window.LoreweaveWallet.getState() : { connected: false, address: "", busy: false };
+    const isCreator = Boolean(wallet.connected && e.creator && wallet.address === e.creator);
+    const isEditing = !e.is_canon && state.editingId === e.id;
+    const tagsCSV = Array.isArray(e.tags) ? e.tags.join(", ") : "";
+
+    const renderRelCard = (r, targetId, dir) => {
       const target = byId(targetId);
       if (!target) return "";
       const label = escapeHtml(formatRelType(r.relation_type));
       const targetName = escapeHtml(target.name);
-      return `<button class="rel" data-id="${escapeHtml(target.id)}">${dir === "o" ? "" : "← "}<b>${label}</b> ${dir === "o" ? "→" : ""} ${targetName}</button>`;
+      const rUp = r.upvotes || 0;
+      const rDown = r.downvotes || 0;
+      const rTot = rUp + rDown;
+      const rId = r.id || "";
+
+      return `
+        <div class="rel-item">
+          <button type="button" class="rel-jump" data-id="${escapeHtml(target.id)}">
+            ${dir === "o" ? "" : "← "}<b>${label}</b> ${dir === "o" ? "→" : ""} ${targetName}
+          </button>
+          <div class="rel-foot">
+            <div class="rel-meta">
+              <span class="chip ${r.is_canon ? "canon" : "draft"}">${r.is_canon ? "CANON" : "DRAFT"}</span>
+              <span class="mono sm">${rTot}/${quorum} · +${rUp}/-${rDown}</span>
+            </div>
+            ${
+              rId
+                ? `<div class="rel-votes">
+                    <button type="button" class="vbtn" data-rel-vote="1" data-rel-id="${escapeHtml(rId)}" title="Upvote relation (+1)" ${wallet.busy ? "disabled" : ""}>▲</button>
+                    <button type="button" class="vbtn down" data-rel-vote="-1" data-rel-id="${escapeHtml(rId)}" title="Downvote relation (-1)" ${wallet.busy ? "disabled" : ""}>▼</button>
+                    <button type="button" class="vbtn" data-rel-vote="0" data-rel-id="${escapeHtml(rId)}" title="Retract relation vote (0)" ${wallet.busy ? "disabled" : ""}>↺</button>
+                  </div>`
+                : ""
+            }
+          </div>
+        </div>
+      `;
     };
 
     const relHtml =
-      out.map((r) => renderRelBtn(r, r.to_id, "o")).join("") +
-      inn.map((r) => renderRelBtn(r, r.from_id, "i")).join("");
+      out.map((r) => renderRelCard(r, r.to_id, "o")).join("") +
+      inn.map((r) => renderRelCard(r, r.from_id, "i")).join("");
+
+    const lockHtml = e.is_canon
+      ? `<div class="canon-lock">★ <b>Permanent Canon Lock.</b> Reached quorum (${quorum}) &amp; approval (${approvalPct}%). Even the creator can no longer edit this entity on-chain.</div>`
+      : "";
+
+    const editFormHtml = isEditing
+      ? `
+        <form class="edit-form" id="edit-draft-form">
+          <div class="mono sm" style="margin-bottom:8px">EDIT DRAFT (ON-CHAIN)</div>
+          <div class="field">
+            <label for="ed-name">Name</label>
+            <input id="ed-name" type="text" required maxlength="100" value="${escapeHtml(e.name)}">
+          </div>
+          <div class="field">
+            <label for="ed-desc">Description</label>
+            <textarea id="ed-desc" required maxlength="1200">${escapeHtml(e.description || "")}</textarea>
+          </div>
+          <div class="field">
+            <label for="ed-tags">Tags (comma-separated)</label>
+            <input id="ed-tags" type="text" value="${escapeHtml(tagsCSV)}" placeholder="hero, navigator, canon">
+          </div>
+          ${
+            !isCreator && e.creator
+              ? `<div class="sm" style="margin-bottom:8px">Note: On-chain <code>UpdateEntity</code> only accepts transactions from the original creator (<span class="mono">${escapeHtml(shortenAddress(e.creator))}</span>).</div>`
+              : ""
+          }
+          <div class="row" style="margin:8px 0 0">
+            <button type="submit" class="btn red" ${wallet.busy ? "disabled" : ""}>Save via Adena</button>
+            <button type="button" class="btn" id="ed-cancel">Cancel</button>
+          </div>
+        </form>
+      `
+      : "";
 
     el.innerHTML = `
       <div style="display:flex;gap:12px;align-items:center">
@@ -581,29 +766,144 @@
         </div>
       </div>
       <h3>${escapeHtml(e.name)}</h3>
-      <div class="sm">${escapeHtml(wname(e.world_id))} · <span class="mono">${escapeHtml(e.id)}</span> <button class="chip" id="cp" style="cursor:pointer">copy id</button></div>
+      <div class="sm">${escapeHtml(wname(e.world_id))} · <span class="mono">${escapeHtml(e.id)}</span> <button type="button" class="chip" id="cp" style="cursor:pointer">copy id</button></div>
       <p>${escapeHtml(e.description || "No description provided.")}${e.year ? ` <span class="mono sm">(${escapeHtml(e.year)})</span>` : ""}</p>
+      ${
+        Array.isArray(e.tags) && e.tags.length
+          ? `<div style="margin-bottom:10px">${e.tags.map((t) => `<span class="chip">#${escapeHtml(t)}</span>`).join("")}</div>`
+          : ""
+      }
       <div class="mono sm">CANON CONSENSUS</div>
       <div class="bar q" title="quorum"><i style="width:${prog}%"></i></div>
       <div class="sm">${tot}/${quorum} votes for quorum</div>
       <div class="bar"><i style="width:${appr}%"></i></div>
       <div class="sm">${up} up · ${down} down · ${appr}% approval (needs ${approvalPct}%)</div>
-      ${e.is_canon ? '<div class="sm"><b>Locked.</b> Canon cannot be edited by its creator.</div>' : ""}
+      ${lockHtml}
       <div class="row">
-        <a class="btn" href="${escapeHtml(getVoteUrl(e.id, 1))}" target="_blank" rel="noopener">▲ Upvote</a>
-        <a class="btn" href="${escapeHtml(getVoteUrl(e.id, -1))}" target="_blank" rel="noopener">▼ Downvote</a>
-        <a class="btn" href="${escapeHtml(getGnowebRoute(`context/${encodeURIComponent(e.id)}`))}" target="_blank" rel="noopener">AI context</a>
+        <button type="button" class="btn" data-ent-vote="1" ${wallet.busy ? "disabled" : ""}>▲ Upvote</button>
+        <button type="button" class="btn" data-ent-vote="-1" ${wallet.busy ? "disabled" : ""}>▼ Downvote</button>
+        <button type="button" class="btn" data-ent-vote="0" ${wallet.busy ? "disabled" : ""}>↺ Retract</button>
+        ${
+          !e.is_canon
+            ? `<button type="button" class="btn ${isCreator ? "blk" : ""}" id="toggle-edit-btn" ${wallet.busy ? "disabled" : ""}>✎ ${isEditing ? "Close Edit" : "Edit Draft"}</button>`
+            : ""
+        }
+        <button type="button" class="btn" id="open-ai-ctx-btn">AI context</button>
       </div>
+      ${editFormHtml}
       <div class="mono sm">RELATIONS</div>
       ${relHtml || '<div class="sm">No relations yet.</div>'}
     `;
 
-    el.querySelectorAll(".rel").forEach((b) => {
+    const aiCtxBtn = $("#open-ai-ctx-btn");
+    if (aiCtxBtn) {
+      aiCtxBtn.onclick = () => openAIContextModal(e);
+    }
+
+    // Entity vote handlers
+    el.querySelectorAll("[data-ent-vote]").forEach((btn) => {
+      btn.onclick = async () => {
+        const voteVal = btn.getAttribute("data-ent-vote");
+        const fallback = getVoteUrl(e.id, voteVal);
+        if (!window.LoreweaveWallet) {
+          window.open(fallback, "_blank", "noopener");
+          return;
+        }
+        const wasCanon = Boolean(e.is_canon);
+        const res = await window.LoreweaveWallet.callRealm(
+          config.realmPath,
+          "VoteEntity",
+          [e.id, voteVal],
+          `Loreweave VoteEntity ${e.id} (${voteVal})`,
+          fallback
+        );
+        if (res.ok) {
+          const pts = voteVal === "0" ? "Vote retracted." : "+1 Proof-of-Lore vote point (+15 bonus if Canon locks!).";
+          notifyProofOfLore(wasCanon ? "Vote confirmed!" : "Vote recorded!", pts);
+          refreshAfterTx();
+        }
+      };
+    });
+
+    // Relation vote handlers
+    el.querySelectorAll("[data-rel-vote]").forEach((btn) => {
+      btn.onclick = async (ev) => {
+        ev.stopPropagation();
+        const relId = btn.getAttribute("data-rel-id");
+        const voteVal = btn.getAttribute("data-rel-vote");
+        const fallback = getRelationVoteUrl(relId, voteVal);
+        if (!window.LoreweaveWallet) {
+          window.open(fallback, "_blank", "noopener");
+          return;
+        }
+        const res = await window.LoreweaveWallet.callRealm(
+          config.realmPath,
+          "VoteRelation",
+          [relId, voteVal],
+          `Loreweave VoteRelation ${relId} (${voteVal})`,
+          fallback
+        );
+        if (res.ok) {
+          const pts = voteVal === "0" ? "Relation vote retracted." : "+1 Proof-of-Lore vote point (+15 bonus if Canon locks!).";
+          notifyProofOfLore("Relation vote recorded!", pts);
+          refreshAfterTx();
+        }
+      };
+    });
+
+    // Relation jump handlers
+    el.querySelectorAll(".rel-jump").forEach((b) => {
       b.onclick = () => {
         state.sel = b.dataset.id;
+        state.editingId = null;
         draw();
       };
     });
+
+    // Draft Edit toggle & form submit
+    const editToggleBtn = $("#toggle-edit-btn");
+    if (editToggleBtn) {
+      editToggleBtn.onclick = () => {
+        state.editingId = isEditing ? null : e.id;
+        insp();
+      };
+    }
+
+    const editCancelBtn = $("#ed-cancel");
+    if (editCancelBtn) {
+      editCancelBtn.onclick = () => {
+        state.editingId = null;
+        insp();
+      };
+    }
+
+    const editForm = $("#edit-draft-form");
+    if (editForm) {
+      editForm.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const newName = ($("#ed-name").value || "").trim();
+        const newDesc = ($("#ed-desc").value || "").trim();
+        const newTags = ($("#ed-tags").value || "").trim();
+        if (!newName || !newDesc) return;
+
+        const fallback = getEditEntityUrl({ ...e, name: newName, description: newDesc, tags: newTags ? newTags.split(",") : [] });
+        if (!window.LoreweaveWallet) {
+          window.open(fallback, "_blank", "noopener");
+          return;
+        }
+        const res = await window.LoreweaveWallet.callRealm(
+          config.realmPath,
+          "UpdateEntity",
+          [e.id, newName, newDesc, newTags],
+          `Loreweave UpdateEntity ${e.id}`,
+          fallback
+        );
+        if (res.ok) {
+          state.editingId = null;
+          refreshAfterTx();
+        }
+      };
+    }
 
     const cpBtn = $("#cp");
     if (cpBtn) {
@@ -709,6 +1009,527 @@
     insp();
     codex();
     timeline();
+    syncStudioSelectors();
+    syncQuestSelectors();
+  }
+
+  // =========================================================================
+  // Creation Studio (create.html)
+  // =========================================================================
+  function getTxHelpUrl(realmPath, func, argObj) {
+    const q = new URLSearchParams({ func, ...argObj });
+    return `${getRealmBaseUrl(realmPath)}$help&${q.toString()}`;
+  }
+
+  function syncStudioSelectors() {
+    if (!$("#studio")) return;
+
+    const worldOpts = state.worlds
+      .map((w) => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} (${escapeHtml(w.id)})</option>`)
+      .join("");
+
+    ["#ce-world", "#cr-world"].forEach((selId) => {
+      const sel = $(selId);
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = worldOpts;
+      if (prev && state.worlds.some((w) => w.id === prev)) {
+        sel.value = prev;
+      }
+    });
+
+    syncRelationEntityDropdowns();
+    updateStudioFallbacks();
+  }
+
+  function syncRelationEntityDropdowns() {
+    const worldSel = $("#cr-world");
+    const fromSel = $("#cr-from");
+    const toSel = $("#cr-to");
+    if (!worldSel || !fromSel || !toSel) return;
+
+    const wid = worldSel.value || (state.worlds[0] && state.worlds[0].id) || "";
+    const ents = state.entities.filter((e) => e.world_id === wid);
+
+    const prevFrom = fromSel.value;
+    const prevTo = toSel.value;
+
+    if (ents.length === 0) {
+      fromSel.innerHTML = '<option value="">No entities in this world yet</option>';
+      toSel.innerHTML = '<option value="">No entities in this world yet</option>';
+      return;
+    }
+
+    fromSel.innerHTML = ents
+      .map((e) => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)} (${escapeHtml(e.type)})</option>`)
+      .join("");
+    if (prevFrom && ents.some((e) => e.id === prevFrom)) {
+      fromSel.value = prevFrom;
+    }
+
+    const chosenFrom = fromSel.value;
+    const targetEnts = ents.filter((e) => e.id !== chosenFrom);
+    toSel.innerHTML =
+      targetEnts
+        .map((e) => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)} (${escapeHtml(e.type)})</option>`)
+        .join("") || '<option value="">Need at least 2 entities in this world</option>';
+    if (prevTo && targetEnts.some((e) => e.id === prevTo)) {
+      toSel.value = prevTo;
+    }
+  }
+
+  function updateStudioFallbacks() {
+    const ceFb = $("#ce-gnoweb-fallback");
+    if (ceFb) {
+      ceFb.href = getTxHelpUrl(config.realmPath, "CreateEntity", {
+        worldID: ($("#ce-world") && $("#ce-world").value) || "",
+        entityType: ($("#ce-type") && $("#ce-type").value) || "character",
+        name: ($("#ce-name") && $("#ce-name").value) || "",
+        desc: ($("#ce-desc") && $("#ce-desc").value) || "",
+        tagsCSV: ($("#ce-tags") && $("#ce-tags").value) || ""
+      });
+    }
+
+    const crFb = $("#cr-gnoweb-fallback");
+    if (crFb) {
+      crFb.href = getTxHelpUrl(config.realmPath, "CreateRelation", {
+        fromID: ($("#cr-from") && $("#cr-from").value) || "",
+        toID: ($("#cr-to") && $("#cr-to").value) || "",
+        relType: ($("#cr-type") && $("#cr-type").value) || "allied_with",
+        desc: ($("#cr-desc") && $("#cr-desc").value) || ""
+      });
+    }
+
+    const cwFb = $("#cw-gnoweb-fallback");
+    if (cwFb) {
+      cwFb.href = getTxHelpUrl(config.realmPath, "CreateWorld", {
+        id: ($("#cw-id") && $("#cw-id").value) || "",
+        name: ($("#cw-name") && $("#cw-name").value) || "",
+        desc: ($("#cw-desc") && $("#cw-desc").value) || "",
+        quorum: ($("#cw-quorum") && $("#cw-quorum").value) || "3",
+        approvalPct: ($("#cw-pct") && $("#cw-pct").value) || "66"
+      });
+    }
+  }
+
+  function initStudio() {
+    if (!$("#studio")) return;
+
+    // Tabs
+    const tabs = document.querySelectorAll("[data-studio-tab]");
+    const panels = document.querySelectorAll("[data-studio-panel]");
+    tabs.forEach((t) => {
+      t.onclick = () => {
+        const key = t.getAttribute("data-studio-tab");
+        tabs.forEach((x) => {
+          const active = x.getAttribute("data-studio-tab") === key;
+          x.classList.toggle("on", active);
+          x.setAttribute("aria-selected", String(active));
+        });
+        panels.forEach((p) => {
+          p.classList.toggle("hide", p.getAttribute("data-studio-panel") !== key);
+        });
+      };
+    });
+
+    // Color-coded Entity Type picker
+    const picker = $("#ce-type-picker");
+    const typeInput = $("#ce-type");
+    if (picker && typeInput) {
+      picker.innerHTML = Object.entries(TYPES)
+        .map(
+          ([key, [letter, color]]) =>
+            `<button type="button" class="type-opt${key === typeInput.value ? " on" : ""}" data-type-key="${escapeHtml(key)}"><span class="swatch" style="background:${color}"></span>${escapeHtml(key)} (${escapeHtml(letter)})</button>`
+        )
+        .join("");
+
+      picker.querySelectorAll(".type-opt").forEach((btn) => {
+        btn.onclick = () => {
+          const k = btn.getAttribute("data-type-key");
+          typeInput.value = k;
+          picker.querySelectorAll(".type-opt").forEach((b) => b.classList.toggle("on", b === btn));
+          updateStudioFallbacks();
+        };
+      });
+    }
+
+    // Relation type quick-fill suggestions
+    document.querySelectorAll("[data-rel-suggest]").forEach((chip) => {
+      chip.onclick = () => {
+        const inp = $("#cr-type");
+        if (inp) {
+          inp.value = chip.getAttribute("data-rel-suggest");
+          updateStudioFallbacks();
+        }
+      };
+    });
+
+    // World change updates From/To dropdowns
+    const crWorld = $("#cr-world");
+    if (crWorld) crWorld.onchange = () => { syncRelationEntityDropdowns(); updateStudioFallbacks(); };
+    const crFrom = $("#cr-from");
+    if (crFrom) crFrom.onchange = () => { syncRelationEntityDropdowns(); updateStudioFallbacks(); };
+
+    // Live Canon Rule preview
+    const updateRulePreview = () => {
+      const q = parseInt(($("#cw-quorum") && $("#cw-quorum").value) || "3", 10) || 1;
+      const pct = parseInt(($("#cw-pct") && $("#cw-pct").value) || "66", 10) || 66;
+      const prev = $("#cw-rule-preview");
+      if (prev) {
+        prev.textContent = `Locks forever at ${q} vote${q === 1 ? "" : "s"} with ≥ ${pct}% approval.`;
+      }
+      updateStudioFallbacks();
+    };
+    ["#cw-quorum", "#cw-pct", "#cw-id", "#cw-name", "#cw-desc", "#ce-world", "#ce-name", "#ce-desc", "#ce-tags", "#cr-to", "#cr-type", "#cr-desc"].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener("input", updateRulePreview);
+    });
+    updateRulePreview();
+
+    // Form 1: Create Entity
+    const ceForm = $("#form-create-entity");
+    if (ceForm) {
+      ceForm.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const worldID = $("#ce-world").value;
+        const entityType = $("#ce-type").value;
+        const name = $("#ce-name").value.trim();
+        const desc = $("#ce-desc").value.trim();
+        const tagsCSV = $("#ce-tags").value.trim();
+        if (!worldID || !name || !desc) return;
+
+        const fallback = $("#ce-gnoweb-fallback").href;
+        const res = await window.LoreweaveWallet.callRealm(
+          config.realmPath,
+          "CreateEntity",
+          [worldID, entityType, name, desc, tagsCSV],
+          `Loreweave CreateEntity ${name}`,
+          fallback
+        );
+        if (res.ok) {
+          notifyProofOfLore("Entity published! (+5 pts)", `"${name}" is live on-chain as a Draft. Rally votes to lock it into Canon!`);
+          const box = $("#ce-result");
+          if (box) {
+            const href = buildPageHref("graph.html", { world: worldID });
+            box.innerHTML = `<b>Published "${escapeHtml(name)}"!</b> <a href="${escapeHtml(href)}">Inspect &amp; vote in the Graph &rarr;</a>`;
+            box.classList.remove("hide");
+          }
+          ceForm.reset();
+          refreshAfterTx();
+        }
+      };
+    }
+
+    // Form 2: Create Relation
+    const crForm = $("#form-create-relation");
+    if (crForm) {
+      crForm.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const fromID = $("#cr-from").value;
+        const toID = $("#cr-to").value;
+        const relType = $("#cr-type").value.trim();
+        const desc = $("#cr-desc").value.trim();
+        const worldID = $("#cr-world").value;
+        if (!fromID || !toID || fromID === toID || !relType) return;
+
+        const fallback = $("#cr-gnoweb-fallback").href;
+        const res = await window.LoreweaveWallet.callRealm(
+          config.realmPath,
+          "CreateRelation",
+          [fromID, toID, relType, desc],
+          `Loreweave CreateRelation ${fromID} -> ${toID}`,
+          fallback
+        );
+        if (res.ok) {
+          notifyProofOfLore("Relation linked! (+3 pts)", `Connected ${fromID} → ${relType} → ${toID} on-chain.`);
+          const box = $("#cr-result");
+          if (box) {
+            const href = buildPageHref("graph.html", { world: worldID, entity: fromID });
+            box.innerHTML = `<b>Relation linked!</b> <a href="${escapeHtml(href)}">View edge in the Graph &rarr;</a>`;
+            box.classList.remove("hide");
+          }
+          $("#cr-desc").value = "";
+          refreshAfterTx();
+        }
+      };
+    }
+
+    // Form 3: Create World
+    const cwForm = $("#form-create-world");
+    if (cwForm) {
+      cwForm.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const id = $("#cw-id").value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
+        const name = $("#cw-name").value.trim();
+        const desc = $("#cw-desc").value.trim();
+        const quorum = String(parseInt($("#cw-quorum").value, 10) || 3);
+        const approvalPct = String(parseInt($("#cw-pct").value, 10) || 66);
+        if (!id || !name || !desc) return;
+
+        const fallback = $("#cw-gnoweb-fallback").href;
+        const res = await window.LoreweaveWallet.callRealm(
+          config.realmPath,
+          "CreateWorld",
+          [id, name, desc, quorum, approvalPct],
+          `Loreweave CreateWorld ${id}`,
+          fallback
+        );
+        if (res.ok) {
+          notifyProofOfLore("World created!", `"${name}" (${id}) is now live on Gno.land.`);
+          const box = $("#cw-result");
+          if (box) {
+            const href = buildPageHref("graph.html", { world: id });
+            box.innerHTML = `<b>World "${escapeHtml(name)}" created!</b> <a href="${escapeHtml(href)}">Open world in Graph &rarr;</a>`;
+            box.classList.remove("hide");
+          }
+          cwForm.reset();
+          updateRulePreview();
+          refreshAfterTx();
+        }
+      };
+    }
+  }
+
+  // =========================================================================
+  // Canon-Gated Quest Board (quests.html)
+  // =========================================================================
+  const questsState = { active: [], completed: [], loaded: false };
+
+  function parseMarkdownLink(cell) {
+    const m = String(cell || "").match(/\[(?:\*\*)?([^\]]+?)(?:\*\*)?\]\(([^)]+)\)/);
+    if (!m) return { text: String(cell || "").trim(), href: "" };
+    return { text: m[1].trim(), href: m[2].trim() };
+  }
+
+  function extractLastSegment(href) {
+    const clean = String(href || "").split("?")[0];
+    const parts = clean.split("/");
+    return parts[parts.length - 1] || "";
+  }
+
+  function parseQuestsMarkdown(md) {
+    const active = [];
+    const completed = [];
+    let section = "";
+    const lines = String(md || "").split(/\r?\n/);
+
+    for (const line of lines) {
+      if (line.startsWith("## Active Quests")) {
+        section = "active";
+        continue;
+      }
+      if (line.startsWith("## Completed Quests")) {
+        section = "completed";
+        continue;
+      }
+      if (!line.startsWith("|") || line.includes("| :---") || line.startsWith("| Quest |")) continue;
+
+      const cells = line.split("|").slice(1, -1).map((c) => c.trim());
+      if (section === "active" && cells.length >= 4) {
+        const q = parseMarkdownLink(cells[0]);
+        const w = parseMarkdownLink(cells[1]);
+        const h = parseMarkdownLink(cells[2]);
+        const p = parseMarkdownLink(cells[3]);
+        active.push({
+          id: extractLastSegment(q.href),
+          title: q.text,
+          worldId: w.text,
+          heroName: h.text,
+          heroId: extractLastSegment(h.href),
+          placeName: p.text,
+          placeId: extractLastSegment(p.href)
+        });
+      } else if (section === "completed" && cells.length >= 4) {
+        const q = parseMarkdownLink(cells[0]);
+        const h = parseMarkdownLink(cells[1]);
+        const p = parseMarkdownLink(cells[2]);
+        completed.push({
+          id: extractLastSegment(q.href),
+          title: q.text,
+          heroName: h.text,
+          heroId: extractLastSegment(h.href),
+          placeName: p.text,
+          placeId: extractLastSegment(p.href),
+          outcome: cells[3]
+        });
+      }
+    }
+    return { active, completed };
+  }
+
+  function renderQuests() {
+    const activeEl = $("#active-quests");
+    const completedEl = $("#completed-quests");
+    const statusEl = $("#quests-status");
+    if (!activeEl || !completedEl) return;
+
+    if (statusEl) {
+      statusEl.textContent = questsState.loaded
+        ? `${questsState.active.length} active · ${questsState.completed.length} completed`
+        : "Offline preview";
+    }
+
+    activeEl.innerHTML =
+      questsState.active
+        .map(
+          (q) => `
+          <div class="quest-card">
+            <div>
+              <span class="chip canon">ACTIVE</span>
+              <span class="chip">${escapeHtml(q.worldId)}</span>
+              <span class="mono sm">${escapeHtml(q.id)}</span>
+            </div>
+            <h3>${escapeHtml(q.title)}</h3>
+            <div class="sm">
+              Hero: <a href="${escapeHtml(buildPageHref("graph.html", { entity: q.heroId }))}" style="color:inherit;font-weight:700">${escapeHtml(q.heroName)}</a>
+              · Place: <a href="${escapeHtml(buildPageHref("graph.html", { entity: q.placeId }))}" style="color:inherit;font-weight:700">${escapeHtml(q.placeName)}</a>
+            </div>
+            <div class="quest-outcome">
+              <input type="text" data-outcome-for="${escapeHtml(q.id)}" placeholder="Outcome note (e.g. Victory achieved!)" value="Victory achieved!">
+              <button type="button" class="btn blk" data-complete-quest="${escapeHtml(q.id)}" style="box-shadow:none;padding:8px 14px;font-size:13px">✓ Complete Quest</button>
+            </div>
+          </div>
+        `
+        )
+        .join("") || '<div class="quest-card"><p class="sm" style="margin:0">No active quests yet. Post the first Canon-gated quest on the right!</p></div>';
+
+    completedEl.innerHTML =
+      questsState.completed
+        .map(
+          (q) => `
+          <div class="quest-card">
+            <div>
+              <span class="chip">COMPLETED</span>
+              <span class="mono sm">${escapeHtml(q.id)}</span>
+            </div>
+            <h3>${escapeHtml(q.title)}</h3>
+            <div class="sm">
+              Hero: <b>${escapeHtml(q.heroName)}</b> · Place: <b>${escapeHtml(q.placeName)}</b>
+            </div>
+            <p class="sm" style="margin:8px 0 0">Outcome: ${escapeHtml(q.outcome)}</p>
+          </div>
+        `
+        )
+        .join("") || '<div class="quest-card"><p class="sm" style="margin:0">No completed quests yet.</p></div>';
+
+    activeEl.querySelectorAll("[data-complete-quest]").forEach((btn) => {
+      btn.onclick = async () => {
+        const questID = btn.getAttribute("data-complete-quest");
+        const inp = activeEl.querySelector(`[data-outcome-for="${CSS.escape(questID)}"]`);
+        const note = (inp && inp.value.trim()) || "Quest completed!";
+        const fallback = getTxHelpUrl(config.questsRealmPath, "CompleteQuest", { questID, outcomeNote: note });
+        const res = await window.LoreweaveWallet.callRealm(
+          config.questsRealmPath,
+          "CompleteQuest",
+          [questID, note],
+          `Loreweave CompleteQuest ${questID}`,
+          fallback
+        );
+        if (res.ok) refreshAfterTx();
+      };
+    });
+  }
+
+  function syncQuestSelectors() {
+    if (!$("#quests-section")) return;
+    const wSel = $("#cq-world");
+    const hSel = $("#cq-hero");
+    const pSel = $("#cq-place");
+    if (!wSel || !hSel || !pSel) return;
+
+    const prevW = wSel.value;
+    wSel.innerHTML = state.worlds
+      .map((w) => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`)
+      .join("");
+    if (prevW && state.worlds.some((w) => w.id === prevW)) wSel.value = prevW;
+
+    const wid = wSel.value || (state.worlds[0] && state.worlds[0].id) || "";
+    const chars = state.entities.filter((e) => e.world_id === wid && (e.type || "").toLowerCase() === "character");
+    const places = state.entities.filter((e) => e.world_id === wid && (e.type || "").toLowerCase() === "place");
+
+    // Sort Canon first
+    chars.sort((a, b) => Number(Boolean(b.is_canon)) - Number(Boolean(a.is_canon)));
+    places.sort((a, b) => Number(Boolean(b.is_canon)) - Number(Boolean(a.is_canon)));
+
+    const prevH = hSel.value;
+    const prevP = pSel.value;
+
+    hSel.innerHTML =
+      chars
+        .map((c) => `<option value="${escapeHtml(c.id)}">${c.is_canon ? "★ CANON" : "DRAFT (rejected)"} — ${escapeHtml(c.name)}</option>`)
+        .join("") || '<option value="">No characters in this world</option>';
+    if (prevH && chars.some((c) => c.id === prevH)) hSel.value = prevH;
+
+    pSel.innerHTML =
+      places
+        .map((p) => `<option value="${escapeHtml(p.id)}">${p.is_canon ? "★ CANON" : "DRAFT (rejected)"} — ${escapeHtml(p.name)}</option>`)
+        .join("") || '<option value="">No places in this world</option>';
+    if (prevP && places.some((p) => p.id === prevP)) pSel.value = prevP;
+
+    updateQuestCanonCheck();
+  }
+
+  function updateQuestCanonCheck() {
+    const checkEl = $("#cq-canon-check");
+    const fb = $("#cq-gnoweb-fallback");
+    const hero = byId(($("#cq-hero") && $("#cq-hero").value) || "");
+    const place = byId(($("#cq-place") && $("#cq-place").value) || "");
+
+    if (checkEl) {
+      if (!hero || !place) {
+        checkEl.textContent = "Select a Canon Character and Canon Place from the same world.";
+      } else if (hero.is_canon && place.is_canon) {
+        checkEl.textContent = `✓ Both ${hero.name} & ${place.name} are LOCKED CANON — eligible on-chain!`;
+      } else {
+        checkEl.textContent = `⚠ Draft selected: loreweave_quests enforces IsCanon() on-chain and will reject non-Canon entities.`;
+      }
+    }
+
+    if (fb) {
+      fb.href = getTxHelpUrl(config.questsRealmPath, "CreateQuest", {
+        title: ($("#cq-title") && $("#cq-title").value) || "",
+        description: ($("#cq-desc") && $("#cq-desc").value) || "",
+        heroID: hero ? hero.id : "",
+        placeID: place ? place.id : ""
+      });
+    }
+  }
+
+  function initQuests() {
+    if (!$("#quests-section")) return;
+
+    const wSel = $("#cq-world");
+    if (wSel) wSel.onchange = () => syncQuestSelectors();
+    ["#cq-hero", "#cq-place", "#cq-title", "#cq-desc"].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener("input", updateQuestCanonCheck);
+    });
+
+    const form = $("#form-create-quest");
+    if (form) {
+      form.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const title = $("#cq-title").value.trim();
+        const description = $("#cq-desc").value.trim();
+        const heroID = $("#cq-hero").value;
+        const placeID = $("#cq-place").value;
+        if (!title || !description || !heroID || !placeID) return;
+
+        const fallback = $("#cq-gnoweb-fallback").href;
+        const res = await window.LoreweaveWallet.callRealm(
+          config.questsRealmPath,
+          "CreateQuest",
+          [title, description, heroID, placeID],
+          `Loreweave CreateQuest ${title}`,
+          fallback
+        );
+        if (res.ok) {
+          form.reset();
+          refreshAfterTx();
+        }
+      };
+    }
+    renderQuests();
   }
 
   // =========================================================================
@@ -716,13 +1537,15 @@
   // =========================================================================
   async function loadLiveChainData() {
     const needsGraph = Boolean(
-      $("#graph") || $("#insp") || $("#grid") || $("#tl") || $("#stat-worlds") || $("#worlds")
+      $("#graph") || $("#insp") || $("#grid") || $("#tl") || $("#stat-worlds") || $("#worlds") || $("#studio") || $("#quests-section")
     );
     const needsLeaderboard = Boolean($("#lb-t"));
+    const needsQuests = Boolean($("#quests-section"));
 
     const tasks = [];
     if (needsGraph) tasks.push(queryRender("json").then((v) => ({ kind: "json", value: v })));
     if (needsLeaderboard) tasks.push(queryRender("leaderboard").then((v) => ({ kind: "lb", value: v })));
+    if (needsQuests) tasks.push(queryRenderFor(config.questsRealmPath, "").then((v) => ({ kind: "quests", value: v })));
     if (tasks.length === 0) return;
 
     const results = await Promise.allSettled(tasks);
@@ -759,6 +1582,14 @@
           state.isLive = true;
           updated = true;
         }
+      } else if (r.value.kind === "quests") {
+        const parsedQ = parseQuestsMarkdown(r.value.value);
+        questsState.active = parsedQ.active;
+        questsState.completed = parsedQ.completed;
+        questsState.loaded = true;
+        renderQuests();
+        state.isLive = true;
+        updated = true;
       }
     }
 
@@ -838,6 +1669,12 @@
   wireLinks();
   wireMobileNav();
 
+  if (window.LoreweaveWallet) {
+    window.LoreweaveWallet.onChange(() => {
+      insp();
+    });
+  }
+
   const qInput = $("#q");
   if (qInput) {
     qInput.oninput = (e) => {
@@ -862,6 +1699,8 @@
     };
   }
 
+  initStudio();
+  initQuests();
   renderLeaderboard();
   draw();
   loadLiveChainData();

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Create — Loreweave</title>
+  <meta name="description" content="Create on-chain Worlds, Draft Entities, and typed Relations directly on Gno.land via Adena Wallet.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="./index.html" data-nav="index.html">
+        <svg width="38" height="38" viewBox="0 0 12 12" shape-rendering="crispEdges" style="border:2px solid #0d0d0d;border-radius:50%;background:#f6f5f1" aria-hidden="true">
+          <rect x="3" y="1" width="6" height="2" fill="#d62828"/>
+          <rect x="4" y="0" width="4" height="1" fill="#d62828"/>
+          <rect x="2" y="3" width="8" height="1" fill="#a31d1d"/>
+          <rect x="3" y="4" width="6" height="3" fill="#f2c9a0"/>
+          <rect x="4" y="5" width="1" height="1" fill="#0d0d0d"/>
+          <rect x="7" y="5" width="1" height="1" fill="#0d0d0d"/>
+          <rect x="3" y="7" width="6" height="3" fill="#e8e8e8"/>
+          <rect x="4" y="10" width="4" height="1" fill="#e8e8e8"/>
+        </svg>
+        Loreweave <span class="badge">GNO.LAND</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <div class="links" id="nav-links">
+        <a href="./graph.html" data-nav="graph.html">Graph</a>
+        <a href="./codex.html" data-nav="codex.html">Codex</a>
+        <a href="./timeline.html" data-nav="timeline.html">Timeline</a>
+        <a href="./quests.html" data-nav="quests.html">Quests</a>
+        <a href="./create.html" data-nav="create.html" aria-current="page">Create</a>
+        <a href="./leaderboard.html" data-nav="leaderboard.html">Leaderboard</a>
+        <a href="./how-it-works.html" data-nav="how-it-works.html">How it works</a>
+        <div class="wallet-wrap" id="wallet-wrap"></div>
+        <a id="open-realm-link" class="btn blk" href="https://onyx.testnets.gno.land/r/nym-loreweave001/loreweave" target="_blank" rel="noopener">Open realm</a>
+      </div>
+    </nav>
+
+    <div class="page-head">
+      <h1>Create lore.</h1>
+      <p>Publish new Worlds, Draft Entities, and directed Relations directly on Gno.land via Adena Wallet—or use the gnoweb fallback on any form.</p>
+    </div>
+
+    <section id="studio" style="padding-top:22px">
+      <div class="tabs" role="tablist" aria-label="Creation Studio Tabs">
+        <button type="button" class="tab on" data-studio-tab="entity" role="tab" aria-selected="true">Create Entity (+5 pts)</button>
+        <button type="button" class="tab" data-studio-tab="relation" role="tab" aria-selected="false">Create Relation (+3 pts)</button>
+        <button type="button" class="tab" data-studio-tab="world" role="tab" aria-selected="false">Create World</button>
+      </div>
+
+      <!-- Tab 1: Create Entity -->
+      <div class="frame studio-panel" data-studio-panel="entity">
+        <div class="sec-h" style="margin-bottom:14px">
+          <h2>Create Entity (Draft).</h2>
+          <span class="chip draft">DRAFT UNTIL QUORUM</span>
+        </div>
+        <form id="form-create-entity">
+          <div class="studio-grid">
+            <div class="form-field">
+              <label for="ce-world">World</label>
+              <select id="ce-world" required></select>
+            </div>
+            <div class="form-field">
+              <label for="ce-name">Entity Name</label>
+              <input id="ce-name" type="text" required maxlength="100" placeholder="e.g. Aria the Wanderer">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Entity Type</label>
+            <div class="type-picker" id="ce-type-picker"></div>
+            <input type="hidden" id="ce-type" value="character">
+          </div>
+
+          <div class="form-field">
+            <label for="ce-desc">Description</label>
+            <textarea id="ce-desc" required maxlength="1200" placeholder="Write the lore entry. While it's a Draft, you can still edit it on-chain."></textarea>
+          </div>
+
+          <div class="form-field">
+            <label for="ce-tags">Tags (comma-separated)</label>
+            <input id="ce-tags" type="text" placeholder="hero, ranger, sky-isle">
+          </div>
+
+          <div class="row">
+            <button type="submit" class="btn red">Publish Entity via Adena &rarr;</button>
+            <a id="ce-gnoweb-fallback" class="btn" href="#" target="_blank" rel="noopener">Sign on gnoweb instead</a>
+          </div>
+        </form>
+        <div id="ce-result" class="result-banner hide"></div>
+      </div>
+
+      <!-- Tab 2: Create Relation -->
+      <div class="frame studio-panel hide" data-studio-panel="relation">
+        <div class="sec-h" style="margin-bottom:14px">
+          <h2>Create Relation (Draft).</h2>
+          <span class="chip draft">DIRECTED EDGE</span>
+        </div>
+        <form id="form-create-relation">
+          <div class="form-field">
+            <label for="cr-world">World</label>
+            <select id="cr-world" required></select>
+          </div>
+
+          <div class="studio-grid">
+            <div class="form-field">
+              <label for="cr-from">From Entity (Source)</label>
+              <select id="cr-from" required></select>
+            </div>
+            <div class="form-field">
+              <label for="cr-to">To Entity (Target)</label>
+              <select id="cr-to" required></select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="cr-type">Relation Type</label>
+            <input id="cr-type" type="text" required maxlength="60" placeholder="e.g. lives_in">
+            <div class="suggest-row" id="cr-suggestions">
+              <button type="button" class="suggest-chip" data-rel-suggest="lives_in">lives_in</button>
+              <button type="button" class="suggest-chip" data-rel-suggest="allied_with">allied_with</button>
+              <button type="button" class="suggest-chip" data-rel-suggest="guards">guards</button>
+              <button type="button" class="suggest-chip" data-rel-suggest="located_in">located_in</button>
+              <button type="button" class="suggest-chip" data-rel-suggest="created">created</button>
+              <button type="button" class="suggest-chip" data-rel-suggest="member_of">member_of</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="cr-desc">Description</label>
+            <textarea id="cr-desc" maxlength="600" placeholder="Explain how these two entities connect in the lore."></textarea>
+          </div>
+
+          <div class="row">
+            <button type="submit" class="btn red">Link Relation via Adena &rarr;</button>
+            <a id="cr-gnoweb-fallback" class="btn" href="#" target="_blank" rel="noopener">Sign on gnoweb instead</a>
+          </div>
+        </form>
+        <div id="cr-result" class="result-banner hide"></div>
+      </div>
+
+      <!-- Tab 3: Create World -->
+      <div class="frame studio-panel hide" data-studio-panel="world">
+        <div class="sec-h" style="margin-bottom:14px">
+          <h2>Create World.</h2>
+          <span class="chip canon">CUSTOM CANON RULES</span>
+        </div>
+        <form id="form-create-world">
+          <div class="studio-grid">
+            <div class="form-field">
+              <label for="cw-id">World Slug ID</label>
+              <input id="cw-id" type="text" required maxlength="48" placeholder="e.g. obsidian-reach">
+            </div>
+            <div class="form-field">
+              <label for="cw-name">World Name</label>
+              <input id="cw-name" type="text" required maxlength="80" placeholder="e.g. The Obsidian Reach">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="cw-desc">World Description</label>
+            <textarea id="cw-desc" required maxlength="1000" placeholder="Describe the universe, theme, and rules of this collaborative world."></textarea>
+          </div>
+
+          <div class="studio-grid">
+            <div class="form-field">
+              <label for="cw-quorum">Canon Quorum (min votes)</label>
+              <input id="cw-quorum" type="number" required min="1" max="100" value="3">
+            </div>
+            <div class="form-field">
+              <label for="cw-pct">Approval Ratio (%)</label>
+              <input id="cw-pct" type="number" required min="51" max="100" value="66">
+            </div>
+          </div>
+
+          <div class="rule-preview mono" id="cw-rule-preview">
+            Locks forever at 3 votes with ≥ 66% approval.
+          </div>
+
+          <div class="row">
+            <button type="submit" class="btn red">Create World via Adena &rarr;</button>
+            <a id="cw-gnoweb-fallback" class="btn" href="#" target="_blank" rel="noopener">Sign on gnoweb instead</a>
+          </div>
+        </form>
+        <div id="cw-result" class="result-banner hide"></div>
+      </div>
+    </section>
+
+    <footer class="mono" id="footer-note">Loreweave · Gnome Tavern Hackathon · Data shown is a snapshot of the seeded worlds.</footer>
+  </div>
+
+  <script src="./wallet.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
