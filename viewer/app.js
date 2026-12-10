@@ -21,64 +21,6 @@
     faction: ["F", "#9a9a9a"]
   };
 
-  // Offline snapshot fallback (used if RPC is unreachable)
-  const FALLBACK_WORLDS = [
-    {
-      id: "aetheria",
-      name: "Aetheria",
-      description: "A floating archipelago of sky-realms stitched together by living lore.",
-      canon_quorum: 3,
-      canon_approval_pct: 66
-    },
-    {
-      id: "gnome-tavern",
-      name: "The Gnome Tavern",
-      description: "The hackathon hall where builders, bots and gnomes trade stories.",
-      canon_quorum: 2,
-      canon_approval_pct: 66
-    }
-  ];
-
-  const FALLBACK_ENTITIES = [
-    { id: "a1", world_id: "aetheria", type: "place", name: "Skyhaven Citadel", is_canon: true, upvotes: 5, downvotes: 0, year: "", description: "Capital of Aetheria, anchored to a drifting crystal reef." },
-    { id: "a2", world_id: "aetheria", type: "character", name: "Lyra Windweaver", is_canon: true, upvotes: 4, downvotes: 1, year: "", description: "Archivist-queen who first wrote the Great Weave." },
-    { id: "a3", world_id: "aetheria", type: "event", name: "The Great Weave", is_canon: true, upvotes: 6, downvotes: 1, year: "Year 1", description: "The founding ritual that bound the islands with story-thread." },
-    { id: "a4", world_id: "aetheria", type: "item", name: "Loomstone", is_canon: false, upvotes: 2, downvotes: 0, year: "", description: "A shard said to remember every tale told near it." },
-    { id: "a5", world_id: "aetheria", type: "faction", name: "Order of Threads", is_canon: true, upvotes: 4, downvotes: 0, year: "", description: "Scribes who guard the integrity of Canon." },
-    { id: "a6", world_id: "aetheria", type: "concept", name: "Canon Resonance", is_canon: false, upvotes: 1, downvotes: 0, year: "", description: "The belief that agreed lore makes the world physically real." },
-    { id: "a7", world_id: "aetheria", type: "event", name: "Fall of the Third Isle", is_canon: false, upvotes: 2, downvotes: 1, year: "Year 212", description: "A disputed collapse, still awaiting Canon." },
-    { id: "t1", world_id: "gnome-tavern", type: "place", name: "The Gnome Tavern Hall", is_canon: true, upvotes: 3, downvotes: 0, year: "", description: "Warm, crowded, always one more seat." },
-    { id: "t2", world_id: "gnome-tavern", type: "concept", name: "gnomcp Conduit", is_canon: true, upvotes: 3, downvotes: 0, year: "", description: "The bridge that feeds Canon briefs to AI agents." },
-    { id: "t3", world_id: "gnome-tavern", type: "place", name: "Onyx Testnet Frontier", is_canon: false, upvotes: 1, downvotes: 0, year: "", description: "The wild edge where new realms are deployed." },
-    { id: "t4", world_id: "gnome-tavern", type: "character", name: "Barkeep Bobo", is_canon: true, upvotes: 2, downvotes: 0, year: "", description: "Pours drinks, mints worlds." },
-    { id: "t5", world_id: "gnome-tavern", type: "event", name: "Hackathon Kickoff", is_canon: false, upvotes: 1, downvotes: 1, year: "Day 1", description: "The night the first world was seeded." }
-  ];
-
-  const FALLBACK_RELATIONS = [
-    { from_id: "a2", to_id: "a1", relation_type: "rules from" },
-    { from_id: "a2", to_id: "a5", relation_type: "leads" },
-    { from_id: "a3", to_id: "a1", relation_type: "founded" },
-    { from_id: "a5", to_id: "a6", relation_type: "studies" },
-    { from_id: "a4", to_id: "a1", relation_type: "hidden in" },
-    { from_id: "a7", to_id: "a1", relation_type: "near" },
-    { from_id: "a2", to_id: "a3", relation_type: "performed" },
-    { from_id: "a5", to_id: "a4", relation_type: "guards" },
-    { from_id: "t4", to_id: "t1", relation_type: "keeps" },
-    { from_id: "t2", to_id: "t1", relation_type: "connects to" },
-    { from_id: "t2", to_id: "t3", relation_type: "reads from" },
-    { from_id: "t1", to_id: "t3", relation_type: "located in" },
-    { from_id: "t5", to_id: "t1", relation_type: "held at" },
-    { from_id: "t4", to_id: "t5", relation_type: "hosted" }
-  ];
-
-  const FALLBACK_LEADERBOARD = [
-    { address: "gno1nym…lore7", entities: 6, relations: 9, canon: 5, votes: 14, score: 6 * 5 + 9 * 3 + 5 * 15 + 14 },
-    { address: "gno1bobo…tvrn", entities: 4, relations: 6, canon: 3, votes: 11, score: 4 * 5 + 6 * 3 + 3 * 15 + 11 },
-    { address: "gno1weav…r42x", entities: 3, relations: 4, canon: 2, votes: 9, score: 3 * 5 + 4 * 3 + 2 * 15 + 9 },
-    { address: "gno1gnom…cpq0", entities: 2, relations: 3, canon: 1, votes: 7, score: 2 * 5 + 3 * 3 + 1 * 15 + 7 },
-    { address: "gno1onyx…f3ll", entities: 1, relations: 2, canon: 0, votes: 5, score: 1 * 5 + 2 * 3 + 0 * 15 + 5 }
-  ];
-
   function sanitizeHttpUrl(raw, fallback) {
     const val = String(raw || "").trim();
     if (!val) return fallback;
@@ -110,10 +52,12 @@
     co: false,
     lb: false,
     t: "all",
-    worlds: FALLBACK_WORLDS,
-    entities: FALLBACK_ENTITIES,
-    relations: FALLBACK_RELATIONS,
-    leaderboard: FALLBACK_LEADERBOARD,
+    worlds: [],
+    entities: [],
+    relations: [],
+    leaderboard: [],
+    loading: true,
+    rpcError: "",
     isLive: false
   };
 
@@ -925,6 +869,14 @@
 
     const hasGraphOnPage = Boolean($("#graph"));
     const items = vis();
+    if (state.loading && state.entities.length === 0) {
+      gridEl.innerHTML = '<p class="mono sm">Loading live entities from Gno.land…</p>';
+      return;
+    }
+    if (state.rpcError && state.entities.length === 0) {
+      gridEl.innerHTML = `<p class="mono sm">Unable to reach Gno.land RPC: ${escapeHtml(state.rpcError)}</p>`;
+      return;
+    }
     gridEl.innerHTML =
       items
         .map(
@@ -953,6 +905,14 @@
     const tlEl = $("#tl");
     if (!tlEl) return;
 
+    if (state.loading && state.entities.length === 0) {
+      tlEl.innerHTML = '<p class="mono sm">Loading live events from Gno.land…</p>';
+      return;
+    }
+    if (state.rpcError && state.entities.length === 0) {
+      tlEl.innerHTML = `<p class="mono sm">Unable to reach Gno.land RPC: ${escapeHtml(state.rpcError)}</p>`;
+      return;
+    }
     const ev = vis().filter((e) => (e.type || "").toLowerCase() === "event");
     const parseNum = (s) => parseInt(String(s || "").replace(/\D/g, ""), 10) || 0;
     ev.sort((a, b) => {
@@ -976,8 +936,16 @@
     const tbody = $("#lb-t tbody");
     if (!tbody) return;
 
+    if (state.loading && state.leaderboard.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="mono sm">Loading live rankings from Gno.land…</td></tr>';
+      return;
+    }
+    if (state.rpcError && state.leaderboard.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="mono sm">Unable to reach Gno.land RPC: ${escapeHtml(state.rpcError)}</td></tr>`;
+      return;
+    }
     if (!state.leaderboard.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="sm">No contributors yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="sm">No contributors on-chain yet.</td></tr>';
       return;
     }
     tbody.innerHTML = state.leaderboard
@@ -994,10 +962,16 @@
 
     const wdescEl = $("#wdesc");
     if (wdescEl) {
-      const w = getWorld(state.w);
-      wdescEl.textContent = w
-        ? `${w.description} Canon rule: quorum ${w.canon_quorum} · ${w.canon_approval_pct}% approval.`
-        : `${state.worlds.length} live world${state.worlds.length === 1 ? "" : "s"}. Canon rules differ per world.`;
+      if (state.loading && state.worlds.length === 0) {
+        wdescEl.textContent = "Querying live worlds from Gno.land…";
+      } else if (state.rpcError && state.worlds.length === 0) {
+        wdescEl.textContent = `Unable to reach Gno.land RPC (${state.rpcError}).`;
+      } else {
+        const w = getWorld(state.w);
+        wdescEl.textContent = w
+          ? `${w.description} Canon rule: quorum ${w.canon_quorum} · ${w.canon_approval_pct}% approval.`
+          : `${state.worlds.length} live world${state.worlds.length === 1 ? "" : "s"}. Canon rules differ per world.`;
+      }
     }
 
     if (state.sel && !vis().some((e) => e.id === state.sel)) {
@@ -1366,7 +1340,9 @@
     if (statusEl) {
       statusEl.textContent = questsState.loaded
         ? `${questsState.active.length} active · ${questsState.completed.length} completed`
-        : "Offline preview";
+        : state.rpcError
+          ? "RPC unreachable"
+          : "Loading live quests…";
     }
 
     activeEl.innerHTML =
@@ -1548,23 +1524,26 @@
     if (needsQuests) tasks.push(queryRenderFor(config.questsRealmPath, "").then((v) => ({ kind: "quests", value: v })));
     if (tasks.length === 0) return;
 
+    state.loading = true;
+    state.rpcError = "";
+
     const results = await Promise.allSettled(tasks);
     let updated = false;
+    let firstError = "";
 
     for (const r of results) {
-      if (r.status !== "fulfilled") continue;
+      if (r.status !== "fulfilled") {
+        if (!firstError) {
+          firstError = r.reason && r.reason.message ? r.reason.message : String(r.reason || "RPC error");
+        }
+        continue;
+      }
       if (r.value.kind === "json") {
         try {
           const parsed = JSON.parse(r.value.value);
-          if (Array.isArray(parsed.worlds) && parsed.worlds.length > 0) {
-            state.worlds = parsed.worlds;
-          }
-          if (Array.isArray(parsed.entities)) {
-            state.entities = parsed.entities;
-          }
-          if (Array.isArray(parsed.relations)) {
-            state.relations = parsed.relations;
-          }
+          state.worlds = Array.isArray(parsed.worlds) ? parsed.worlds : [];
+          state.entities = Array.isArray(parsed.entities) ? parsed.entities : [];
+          state.relations = Array.isArray(parsed.relations) ? parsed.relations : [];
           state.isLive = true;
           updated = true;
 
@@ -1572,36 +1551,39 @@
             state.w = "all";
           }
         } catch (err) {
-          console.warn("Failed to parse live graph JSON; keeping fallback snapshot.", err);
+          firstError = err && err.message ? err.message : "Invalid JSON returned by realm";
         }
       } else if (r.value.kind === "lb") {
-        const parsedRows = parseLeaderboardMarkdown(r.value.value);
-        if (parsedRows.length > 0) {
-          state.leaderboard = parsedRows;
-          renderLeaderboard();
-          state.isLive = true;
-          updated = true;
-        }
+        state.leaderboard = parseLeaderboardMarkdown(r.value.value);
+        state.isLive = true;
+        updated = true;
       } else if (r.value.kind === "quests") {
         const parsedQ = parseQuestsMarkdown(r.value.value);
         questsState.active = parsedQ.active;
         questsState.completed = parsedQ.completed;
         questsState.loaded = true;
-        renderQuests();
         state.isLive = true;
         updated = true;
       }
     }
 
-    if (updated) {
-      const lbNote = $("#lb-note");
-      if (lbNote) lbNote.textContent = "Live on-chain rankings";
-      const footer = $("#footer-note");
-      if (footer) {
-        footer.textContent = `Loreweave · Gnome Tavern Hackathon · Live on Gno.land (${isLocalRpc ? "local gnodev" : "Onyx Testnet"}).`;
-      }
-      draw();
+    state.loading = false;
+    state.rpcError = updated ? "" : firstError;
+
+    const lbNote = $("#lb-note");
+    if (lbNote) {
+      lbNote.textContent = state.rpcError ? "RPC unreachable" : "Live on-chain rankings";
     }
+    const footer = $("#footer-note");
+    if (footer) {
+      footer.textContent = state.rpcError
+        ? `Loreweave · Unable to reach Gno.land RPC (${config.rpcUrl}).`
+        : `Loreweave · Gnome Tavern Hackathon · Live on Gno.land (${isLocalRpc ? "local gnodev" : "Onyx Testnet"}).`;
+    }
+
+    renderLeaderboard();
+    renderQuests();
+    draw();
   }
 
   // =========================================================================
