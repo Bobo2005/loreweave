@@ -126,11 +126,16 @@ nav {
 
 nav .links {
   display: flex;
-  gap: 22px;
+  gap: 15px;
   align-items: center;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
   flex-wrap: wrap;
+}
+
+nav .links .btn.blk {
+  padding: 8px 15px;
+  font-size: 13.5px;
 }
 
 nav a {
@@ -923,6 +928,214 @@ footer {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.lw-modal-box.wide {
+  width: min(680px, 100%);
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.lw-code {
+  margin: 12px 0;
+  padding: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-y: auto;
+  max-height: 46vh;
+}
+
+.lw-toast-link {
+  display: inline-block;
+  margin-top: 8px;
+  font: 700 12px 'Space Mono', monospace;
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* Studio & Quest Forms */
+.studio-panel {
+  padding: 28px;
+  margin-top: 24px;
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.form-field {
+  margin-bottom: 16px;
+}
+
+.form-field label {
+  display: block;
+  font: 700 12px 'Space Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  font: 600 14px Inter, sans-serif;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 11px 14px;
+  background: var(--bg);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: var(--lime);
+}
+
+.form-field textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.rule-preview {
+  border: 2px dashed var(--ink);
+  border-radius: 14px;
+  padding: 12px 15px;
+  margin: 12px 0 18px;
+  background: var(--bg);
+  font-size: 13.5px;
+}
+
+.type-picker {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.type-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 13px Inter, sans-serif;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.type-opt .swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #0d0d0d;
+  flex-shrink: 0;
+}
+
+.type-opt.on {
+  background: #0d0d0d;
+  color: #fff;
+}
+
+:root[data-theme="dark"] .type-opt.on {
+  background: var(--lime);
+  color: #0d0d0d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .type-opt.on {
+    background: var(--lime);
+    color: #0d0d0d;
+  }
+}
+
+.suggest-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+
+.suggest-chip {
+  font: 700 11.5px 'Space Mono', monospace;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 11px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.suggest-chip:hover {
+  background: var(--lime);
+  color: #0d0d0d;
+}
+
+.result-banner {
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--lime);
+  color: #0d0d0d;
+  padding: 14px 16px;
+  margin-top: 16px;
+}
+
+.result-banner a {
+  color: #0d0d0d;
+  font-weight: 700;
+}
+
+/* Quest Board */
+.quest-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.quest-card {
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--card);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.quest-card h3 {
+  font-size: 21px;
+  margin: 8px 0 6px;
+}
+
+.quest-outcome {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.quest-outcome input {
+  flex: 1 1 180px;
+  min-width: 0;
+  font: 600 13.5px Inter, sans-serif;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 8px 11px;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 /* Tablet & smaller desktop */
