@@ -1,0 +1,17 @@
+{
+  "name": "Loreweave",
+  "short_name": "Loreweave",
+  "description": "Collaborative on-chain knowledge graph and worldbuilding platform on Gno.land.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#17171a",
+  "theme_color": "#0d0d0d",
+  "icons": [
+    {
+      "src": "./logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
