@@ -995,18 +995,32 @@
     return `${getRealmBaseUrl(realmPath)}$help&${q.toString()}`;
   }
 
+  function getEmptyWorldsOption() {
+    if (state.loading) {
+      return '<option value="">Loading worlds from Gno.land…</option>';
+    }
+    if (state.rpcError) {
+      return '<option value="">Unable to reach Onyx RPC — retry or create a world</option>';
+    }
+    return '<option value="">No worlds on-chain yet — use Create World tab</option>';
+  }
+
   function syncStudioSelectors() {
     if (!$("#studio")) return;
 
-    const worldOpts = state.worlds
-      .map((w) => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} (${escapeHtml(w.id)})</option>`)
-      .join("");
+    const worldOpts =
+      state.worlds.length > 0
+        ? state.worlds
+            .map((w) => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} (${escapeHtml(w.id)})</option>`)
+            .join("")
+        : getEmptyWorldsOption();
 
     ["#ce-world", "#cr-world"].forEach((selId) => {
       const sel = $(selId);
       if (!sel) return;
       const prev = sel.value;
       sel.innerHTML = worldOpts;
+      sel.disabled = state.worlds.length === 0;
       if (prev && state.worlds.some((w) => w.id === prev)) {
         sel.value = prev;
       }
@@ -1029,10 +1043,20 @@
     const prevTo = toSel.value;
 
     if (ents.length === 0) {
-      fromSel.innerHTML = '<option value="">No entities in this world yet</option>';
-      toSel.innerHTML = '<option value="">No entities in this world yet</option>';
+      const msg = state.loading
+        ? "Loading entities from Gno.land…"
+        : state.rpcError
+        ? "Unable to load entities (RPC offline)"
+        : "No entities in this world yet";
+      fromSel.innerHTML = `<option value="">${msg}</option>`;
+      toSel.innerHTML = `<option value="">${msg}</option>`;
+      fromSel.disabled = true;
+      toSel.disabled = true;
       return;
     }
+
+    fromSel.disabled = false;
+    toSel.disabled = false;
 
     fromSel.innerHTML = ents
       .map((e) => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)} (${escapeHtml(e.type)})</option>`)
@@ -1414,9 +1438,13 @@
     if (!wSel || !hSel || !pSel) return;
 
     const prevW = wSel.value;
-    wSel.innerHTML = state.worlds
-      .map((w) => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`)
-      .join("");
+    wSel.innerHTML =
+      state.worlds.length > 0
+        ? state.worlds
+            .map((w) => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`)
+            .join("")
+        : getEmptyWorldsOption();
+    wSel.disabled = state.worlds.length === 0;
     if (prevW && state.worlds.some((w) => w.id === prevW)) wSel.value = prevW;
 
     const wid = wSel.value || (state.worlds[0] && state.worlds[0].id) || "";
