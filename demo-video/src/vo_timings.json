@@ -1,0 +1,1563 @@
+[
+  {
+    "id": "cover",
+    "src": "audio/clips/vo_cover.mp3",
+    "startFrame": 15,
+    "durationSec": 6.433,
+    "words": [
+      {
+        "word": "Loreweave",
+        "startFrame": 18,
+        "endFrame": 38
+      },
+      {
+        "word": "On-chain",
+        "startFrame": 48,
+        "endFrame": 63
+      },
+      {
+        "word": "worldbuilding",
+        "startFrame": 64,
+        "endFrame": 85
+      },
+      {
+        "word": "quorum-locked",
+        "startFrame": 89,
+        "endFrame": 106
+      },
+      {
+        "word": "Canon",
+        "startFrame": 106,
+        "endFrame": 118
+      },
+      {
+        "word": "and",
+        "startFrame": 128,
+        "endFrame": 130
+      },
+      {
+        "word": "composable",
+        "startFrame": 130,
+        "endFrame": 148
+      },
+      {
+        "word": "lore",
+        "startFrame": 149,
+        "endFrame": 157
+      },
+      {
+        "word": "built",
+        "startFrame": 158,
+        "endFrame": 165
+      },
+      {
+        "word": "natively",
+        "startFrame": 165,
+        "endFrame": 179
+      },
+      {
+        "word": "on",
+        "startFrame": 180,
+        "endFrame": 183
+      },
+      {
+        "word": "Gno",
+        "startFrame": 184,
+        "endFrame": 189
+      },
+      {
+        "word": ".",
+        "startFrame": 189,
+        "endFrame": 196
+      },
+      {
+        "word": "land",
+        "startFrame": 196,
+        "endFrame": 208
+      }
+    ]
+  },
+  {
+    "id": "overview",
+    "src": "audio/clips/vo_overview.mp3",
+    "startFrame": 258,
+    "durationSec": 16.233,
+    "words": [
+      {
+        "word": "Shared",
+        "startFrame": 261,
+        "endFrame": 272
+      },
+      {
+        "word": "worlds",
+        "startFrame": 272,
+        "endFrame": 284
+      },
+      {
+        "word": "and",
+        "startFrame": 284,
+        "endFrame": 287
+      },
+      {
+        "word": "community",
+        "startFrame": 287,
+        "endFrame": 300
+      },
+      {
+        "word": "lore",
+        "startFrame": 301,
+        "endFrame": 310
+      },
+      {
+        "word": "usually",
+        "startFrame": 311,
+        "endFrame": 322
+      },
+      {
+        "word": "live",
+        "startFrame": 323,
+        "endFrame": 331
+      },
+      {
+        "word": "in",
+        "startFrame": 331,
+        "endFrame": 333
+      },
+      {
+        "word": "fragile",
+        "startFrame": 334,
+        "endFrame": 346
+      },
+      {
+        "word": "docs",
+        "startFrame": 347,
+        "endFrame": 358
+      },
+      {
+        "word": "or",
+        "startFrame": 359,
+        "endFrame": 364
+      },
+      {
+        "word": "Discord",
+        "startFrame": 364,
+        "endFrame": 379
+      },
+      {
+        "word": "threads",
+        "startFrame": 379,
+        "endFrame": 393
+      },
+      {
+        "word": "One",
+        "startFrame": 403,
+        "endFrame": 411
+      },
+      {
+        "word": "admin",
+        "startFrame": 412,
+        "endFrame": 422
+      },
+      {
+        "word": "can",
+        "startFrame": 422,
+        "endFrame": 429
+      },
+      {
+        "word": "rewrite",
+        "startFrame": 429,
+        "endFrame": 438
+      },
+      {
+        "word": "history",
+        "startFrame": 438,
+        "endFrame": 454
+      },
+      {
+        "word": "nobody",
+        "startFrame": 459,
+        "endFrame": 469
+      },
+      {
+        "word": "agrees",
+        "startFrame": 469,
+        "endFrame": 481
+      },
+      {
+        "word": "on",
+        "startFrame": 481,
+        "endFrame": 485
+      },
+      {
+        "word": "what",
+        "startFrame": 485,
+        "endFrame": 490
+      },
+      {
+        "word": "is",
+        "startFrame": 490,
+        "endFrame": 492
+      },
+      {
+        "word": "official",
+        "startFrame": 493,
+        "endFrame": 508
+      },
+      {
+        "word": "and",
+        "startFrame": 515,
+        "endFrame": 517
+      },
+      {
+        "word": "external",
+        "startFrame": 517,
+        "endFrame": 532
+      },
+      {
+        "word": "apps",
+        "startFrame": 533,
+        "endFrame": 540
+      },
+      {
+        "word": "cannot",
+        "startFrame": 540,
+        "endFrame": 552
+      },
+      {
+        "word": "query",
+        "startFrame": 552,
+        "endFrame": 563
+      },
+      {
+        "word": "it",
+        "startFrame": 563,
+        "endFrame": 567
+      },
+      {
+        "word": "Loreweave",
+        "startFrame": 577,
+        "endFrame": 589
+      },
+      {
+        "word": "fixes",
+        "startFrame": 590,
+        "endFrame": 602
+      },
+      {
+        "word": "that",
+        "startFrame": 602,
+        "endFrame": 606
+      },
+      {
+        "word": "by",
+        "startFrame": 606,
+        "endFrame": 611
+      },
+      {
+        "word": "turning",
+        "startFrame": 611,
+        "endFrame": 622
+      },
+      {
+        "word": "collaborative",
+        "startFrame": 622,
+        "endFrame": 642
+      },
+      {
+        "word": "lore",
+        "startFrame": 643,
+        "endFrame": 651
+      },
+      {
+        "word": "into",
+        "startFrame": 651,
+        "endFrame": 656
+      },
+      {
+        "word": "permanent",
+        "startFrame": 657,
+        "endFrame": 673
+      },
+      {
+        "word": "verifiable",
+        "startFrame": 684,
+        "endFrame": 704
+      },
+      {
+        "word": "state",
+        "startFrame": 704,
+        "endFrame": 715
+      },
+      {
+        "word": "on",
+        "startFrame": 715,
+        "endFrame": 719
+      },
+      {
+        "word": "Gno",
+        "startFrame": 719,
+        "endFrame": 725
+      },
+      {
+        "word": ".",
+        "startFrame": 725,
+        "endFrame": 733
+      },
+      {
+        "word": "land",
+        "startFrame": 734,
+        "endFrame": 745
+      }
+    ]
+  },
+  {
+    "id": "graph",
+    "src": "audio/clips/vo_graph.mp3",
+    "startFrame": 798,
+    "durationSec": 20.033,
+    "words": [
+      {
+        "word": "Open",
+        "startFrame": 801,
+        "endFrame": 810
+      },
+      {
+        "word": "the",
+        "startFrame": 811,
+        "endFrame": 813
+      },
+      {
+        "word": "Constellation",
+        "startFrame": 813,
+        "endFrame": 834
+      },
+      {
+        "word": "to",
+        "startFrame": 834,
+        "endFrame": 837
+      },
+      {
+        "word": "explore",
+        "startFrame": 838,
+        "endFrame": 851
+      },
+      {
+        "word": "live",
+        "startFrame": 851,
+        "endFrame": 863
+      },
+      {
+        "word": "on-chain",
+        "startFrame": 863,
+        "endFrame": 877
+      },
+      {
+        "word": "worlds",
+        "startFrame": 877,
+        "endFrame": 891
+      },
+      {
+        "word": "from",
+        "startFrame": 896,
+        "endFrame": 901
+      },
+      {
+        "word": "Aetheria",
+        "startFrame": 901,
+        "endFrame": 916
+      },
+      {
+        "word": "to",
+        "startFrame": 917,
+        "endFrame": 919
+      },
+      {
+        "word": "The",
+        "startFrame": 920,
+        "endFrame": 922
+      },
+      {
+        "word": "Gnome",
+        "startFrame": 923,
+        "endFrame": 929
+      },
+      {
+        "word": "Tavern",
+        "startFrame": 930,
+        "endFrame": 941
+      },
+      {
+        "word": "Six",
+        "startFrame": 951,
+        "endFrame": 961
+      },
+      {
+        "word": "entity",
+        "startFrame": 961,
+        "endFrame": 969
+      },
+      {
+        "word": "types",
+        "startFrame": 969,
+        "endFrame": 983
+      },
+      {
+        "word": "characters",
+        "startFrame": 991,
+        "endFrame": 1010
+      },
+      {
+        "word": "places",
+        "startFrame": 1015,
+        "endFrame": 1032
+      },
+      {
+        "word": "events",
+        "startFrame": 1040,
+        "endFrame": 1052
+      },
+      {
+        "word": "items",
+        "startFrame": 1062,
+        "endFrame": 1076
+      },
+      {
+        "word": "concepts",
+        "startFrame": 1082,
+        "endFrame": 1101
+      },
+      {
+        "word": "and",
+        "startFrame": 1106,
+        "endFrame": 1110
+      },
+      {
+        "word": "factions",
+        "startFrame": 1110,
+        "endFrame": 1128
+      },
+      {
+        "word": "connect",
+        "startFrame": 1130,
+        "endFrame": 1140
+      },
+      {
+        "word": "through",
+        "startFrame": 1140,
+        "endFrame": 1143
+      },
+      {
+        "word": "directed",
+        "startFrame": 1143,
+        "endFrame": 1155
+      },
+      {
+        "word": "relations",
+        "startFrame": 1156,
+        "endFrame": 1171
+      },
+      {
+        "word": "backed",
+        "startFrame": 1171,
+        "endFrame": 1180
+      },
+      {
+        "word": "by",
+        "startFrame": 1180,
+        "endFrame": 1184
+      },
+      {
+        "word": "deterministic",
+        "startFrame": 1184,
+        "endFrame": 1206
+      },
+      {
+        "word": "AVL",
+        "startFrame": 1207,
+        "endFrame": 1221
+      },
+      {
+        "word": "trees",
+        "startFrame": 1221,
+        "endFrame": 1235
+      },
+      {
+        "word": "Toggle",
+        "startFrame": 1246,
+        "endFrame": 1258
+      },
+      {
+        "word": "Canon",
+        "startFrame": 1259,
+        "endFrame": 1269
+      },
+      {
+        "word": "only",
+        "startFrame": 1269,
+        "endFrame": 1279
+      },
+      {
+        "word": "click",
+        "startFrame": 1288,
+        "endFrame": 1296
+      },
+      {
+        "word": "Aria",
+        "startFrame": 1296,
+        "endFrame": 1304
+      },
+      {
+        "word": "the",
+        "startFrame": 1305,
+        "endFrame": 1307
+      },
+      {
+        "word": "Wanderer",
+        "startFrame": 1308,
+        "endFrame": 1322
+      },
+      {
+        "word": "and",
+        "startFrame": 1331,
+        "endFrame": 1333
+      },
+      {
+        "word": "inspect",
+        "startFrame": 1333,
+        "endFrame": 1348
+      },
+      {
+        "word": "every",
+        "startFrame": 1350,
+        "endFrame": 1357
+      },
+      {
+        "word": "verified",
+        "startFrame": 1357,
+        "endFrame": 1374
+      },
+      {
+        "word": "link",
+        "startFrame": 1375,
+        "endFrame": 1381
+      },
+      {
+        "word": "in",
+        "startFrame": 1381,
+        "endFrame": 1384
+      },
+      {
+        "word": "one",
+        "startFrame": 1384,
+        "endFrame": 1388
+      },
+      {
+        "word": "hop",
+        "startFrame": 1389,
+        "endFrame": 1399
+      }
+    ]
+  },
+  {
+    "id": "create",
+    "src": "audio/clips/vo_create.mp3",
+    "startFrame": 1638,
+    "durationSec": 22.5,
+    "words": [
+      {
+        "word": "Anyone",
+        "startFrame": 1641,
+        "endFrame": 1654
+      },
+      {
+        "word": "can",
+        "startFrame": 1654,
+        "endFrame": 1659
+      },
+      {
+        "word": "publish",
+        "startFrame": 1659,
+        "endFrame": 1668
+      },
+      {
+        "word": "a",
+        "startFrame": 1668,
+        "endFrame": 1669
+      },
+      {
+        "word": "new",
+        "startFrame": 1670,
+        "endFrame": 1676
+      },
+      {
+        "word": "character",
+        "startFrame": 1676,
+        "endFrame": 1691
+      },
+      {
+        "word": "place",
+        "startFrame": 1699,
+        "endFrame": 1713
+      },
+      {
+        "word": "or",
+        "startFrame": 1721,
+        "endFrame": 1724
+      },
+      {
+        "word": "relation",
+        "startFrame": 1725,
+        "endFrame": 1738
+      },
+      {
+        "word": "directly",
+        "startFrame": 1739,
+        "endFrame": 1753
+      },
+      {
+        "word": "from",
+        "startFrame": 1753,
+        "endFrame": 1757
+      },
+      {
+        "word": "Create",
+        "startFrame": 1758,
+        "endFrame": 1768
+      },
+      {
+        "word": "Studio",
+        "startFrame": 1768,
+        "endFrame": 1783
+      },
+      {
+        "word": "with",
+        "startFrame": 1784,
+        "endFrame": 1787
+      },
+      {
+        "word": "Adena",
+        "startFrame": 1787,
+        "endFrame": 1797
+      },
+      {
+        "word": "Wallet",
+        "startFrame": 1797,
+        "endFrame": 1808
+      },
+      {
+        "word": "New",
+        "startFrame": 1818,
+        "endFrame": 1826
+      },
+      {
+        "word": "entries",
+        "startFrame": 1827,
+        "endFrame": 1838
+      },
+      {
+        "word": "start",
+        "startFrame": 1838,
+        "endFrame": 1846
+      },
+      {
+        "word": "as",
+        "startFrame": 1847,
+        "endFrame": 1851
+      },
+      {
+        "word": "editable",
+        "startFrame": 1851,
+        "endFrame": 1861
+      },
+      {
+        "word": "Drafts",
+        "startFrame": 1862,
+        "endFrame": 1880
+      },
+      {
+        "word": "As",
+        "startFrame": 1890,
+        "endFrame": 1897
+      },
+      {
+        "word": "the",
+        "startFrame": 1897,
+        "endFrame": 1900
+      },
+      {
+        "word": "community",
+        "startFrame": 1900,
+        "endFrame": 1914
+      },
+      {
+        "word": "votes",
+        "startFrame": 1914,
+        "endFrame": 1925
+      },
+      {
+        "word": "upvote",
+        "startFrame": 1933,
+        "endFrame": 1944
+      },
+      {
+        "word": "downvote",
+        "startFrame": 1952,
+        "endFrame": 1968
+      },
+      {
+        "word": "or",
+        "startFrame": 1977,
+        "endFrame": 1980
+      },
+      {
+        "word": "retract",
+        "startFrame": 1980,
+        "endFrame": 1998
+      },
+      {
+        "word": "scores",
+        "startFrame": 2007,
+        "endFrame": 2018
+      },
+      {
+        "word": "update",
+        "startFrame": 2019,
+        "endFrame": 2028
+      },
+      {
+        "word": "cleanly",
+        "startFrame": 2029,
+        "endFrame": 2043
+      },
+      {
+        "word": "without",
+        "startFrame": 2043,
+        "endFrame": 2053
+      },
+      {
+        "word": "double-counting",
+        "startFrame": 2054,
+        "endFrame": 2073
+      },
+      {
+        "word": "Once",
+        "startFrame": 2083,
+        "endFrame": 2091
+      },
+      {
+        "word": "a",
+        "startFrame": 2091,
+        "endFrame": 2092
+      },
+      {
+        "word": "draft",
+        "startFrame": 2092,
+        "endFrame": 2102
+      },
+      {
+        "word": "hits",
+        "startFrame": 2103,
+        "endFrame": 2107
+      },
+      {
+        "word": "world",
+        "startFrame": 2108,
+        "endFrame": 2117
+      },
+      {
+        "word": "quorum",
+        "startFrame": 2118,
+        "endFrame": 2132
+      },
+      {
+        "word": "and",
+        "startFrame": 2133,
+        "endFrame": 2136
+      },
+      {
+        "word": "approval",
+        "startFrame": 2136,
+        "endFrame": 2148
+      },
+      {
+        "word": "threshold",
+        "startFrame": 2149,
+        "endFrame": 2165
+      },
+      {
+        "word": "it",
+        "startFrame": 2174,
+        "endFrame": 2177
+      },
+      {
+        "word": "locks",
+        "startFrame": 2177,
+        "endFrame": 2186
+      },
+      {
+        "word": "into",
+        "startFrame": 2187,
+        "endFrame": 2190
+      },
+      {
+        "word": "permanent",
+        "startFrame": 2191,
+        "endFrame": 2205
+      },
+      {
+        "word": "Canon",
+        "startFrame": 2205,
+        "endFrame": 2217
+      },
+      {
+        "word": "Even",
+        "startFrame": 2227,
+        "endFrame": 2236
+      },
+      {
+        "word": "the",
+        "startFrame": 2236,
+        "endFrame": 2238
+      },
+      {
+        "word": "original",
+        "startFrame": 2238,
+        "endFrame": 2252
+      },
+      {
+        "word": "creator",
+        "startFrame": 2252,
+        "endFrame": 2266
+      },
+      {
+        "word": "can",
+        "startFrame": 2267,
+        "endFrame": 2272
+      },
+      {
+        "word": "never",
+        "startFrame": 2272,
+        "endFrame": 2281
+      },
+      {
+        "word": "rug-pull",
+        "startFrame": 2281,
+        "endFrame": 2294
+      },
+      {
+        "word": "or",
+        "startFrame": 2294,
+        "endFrame": 2298
+      },
+      {
+        "word": "rewrite",
+        "startFrame": 2298,
+        "endFrame": 2308
+      },
+      {
+        "word": "it",
+        "startFrame": 2309,
+        "endFrame": 2313
+      }
+    ]
+  },
+  {
+    "id": "quests",
+    "src": "audio/clips/vo_quests.mp3",
+    "startFrame": 2538,
+    "durationSec": 20.333,
+    "words": [
+      {
+        "word": "Canon",
+        "startFrame": 2541,
+        "endFrame": 2553
+      },
+      {
+        "word": "is",
+        "startFrame": 2553,
+        "endFrame": 2556
+      },
+      {
+        "word": "not",
+        "startFrame": 2557,
+        "endFrame": 2563
+      },
+      {
+        "word": "just",
+        "startFrame": 2563,
+        "endFrame": 2569
+      },
+      {
+        "word": "a",
+        "startFrame": 2569,
+        "endFrame": 2571
+      },
+      {
+        "word": "badge",
+        "startFrame": 2571,
+        "endFrame": 2585
+      },
+      {
+        "word": "it",
+        "startFrame": 2594,
+        "endFrame": 2597
+      },
+      {
+        "word": "is",
+        "startFrame": 2597,
+        "endFrame": 2599
+      },
+      {
+        "word": "programmable",
+        "startFrame": 2600,
+        "endFrame": 2619
+      },
+      {
+        "word": "truth",
+        "startFrame": 2619,
+        "endFrame": 2632
+      },
+      {
+        "word": "The",
+        "startFrame": 2642,
+        "endFrame": 2648
+      },
+      {
+        "word": "Quest",
+        "startFrame": 2648,
+        "endFrame": 2658
+      },
+      {
+        "word": "Board",
+        "startFrame": 2658,
+        "endFrame": 2666
+      },
+      {
+        "word": "is",
+        "startFrame": 2666,
+        "endFrame": 2670
+      },
+      {
+        "word": "a",
+        "startFrame": 2670,
+        "endFrame": 2672
+      },
+      {
+        "word": "separate",
+        "startFrame": 2673,
+        "endFrame": 2686
+      },
+      {
+        "word": "realm",
+        "startFrame": 2687,
+        "endFrame": 2695
+      },
+      {
+        "word": "that",
+        "startFrame": 2695,
+        "endFrame": 2700
+      },
+      {
+        "word": "imports",
+        "startFrame": 2700,
+        "endFrame": 2714
+      },
+      {
+        "word": "Loreweave",
+        "startFrame": 2714,
+        "endFrame": 2730
+      },
+      {
+        "word": "directly",
+        "startFrame": 2730,
+        "endFrame": 2745
+      },
+      {
+        "word": "on-chain",
+        "startFrame": 2746,
+        "endFrame": 2763
+      },
+      {
+        "word": "Try",
+        "startFrame": 2773,
+        "endFrame": 2782
+      },
+      {
+        "word": "posting",
+        "startFrame": 2782,
+        "endFrame": 2795
+      },
+      {
+        "word": "a",
+        "startFrame": 2796,
+        "endFrame": 2797
+      },
+      {
+        "word": "quest",
+        "startFrame": 2798,
+        "endFrame": 2807
+      },
+      {
+        "word": "with",
+        "startFrame": 2807,
+        "endFrame": 2811
+      },
+      {
+        "word": "an",
+        "startFrame": 2811,
+        "endFrame": 2814
+      },
+      {
+        "word": "unverified",
+        "startFrame": 2815,
+        "endFrame": 2836
+      },
+      {
+        "word": "draft",
+        "startFrame": 2836,
+        "endFrame": 2847
+      },
+      {
+        "word": "hero",
+        "startFrame": 2847,
+        "endFrame": 2858
+      },
+      {
+        "word": "and",
+        "startFrame": 2865,
+        "endFrame": 2868
+      },
+      {
+        "word": "the",
+        "startFrame": 2868,
+        "endFrame": 2871
+      },
+      {
+        "word": "contract",
+        "startFrame": 2871,
+        "endFrame": 2888
+      },
+      {
+        "word": "rejects",
+        "startFrame": 2888,
+        "endFrame": 2900
+      },
+      {
+        "word": "it",
+        "startFrame": 2900,
+        "endFrame": 2903
+      },
+      {
+        "word": "immediately",
+        "startFrame": 2903,
+        "endFrame": 2922
+      },
+      {
+        "word": "Switch",
+        "startFrame": 2933,
+        "endFrame": 2943
+      },
+      {
+        "word": "to",
+        "startFrame": 2944,
+        "endFrame": 2946
+      },
+      {
+        "word": "Canon",
+        "startFrame": 2947,
+        "endFrame": 2957
+      },
+      {
+        "word": "hero",
+        "startFrame": 2958,
+        "endFrame": 2969
+      },
+      {
+        "word": "Aria",
+        "startFrame": 2970,
+        "endFrame": 2979
+      },
+      {
+        "word": "the",
+        "startFrame": 2980,
+        "endFrame": 2983
+      },
+      {
+        "word": "Wanderer",
+        "startFrame": 2983,
+        "endFrame": 3000
+      },
+      {
+        "word": "and",
+        "startFrame": 3000,
+        "endFrame": 3004
+      },
+      {
+        "word": "Canon",
+        "startFrame": 3005,
+        "endFrame": 3015
+      },
+      {
+        "word": "destination",
+        "startFrame": 3016,
+        "endFrame": 3033
+      },
+      {
+        "word": "Whispering",
+        "startFrame": 3034,
+        "endFrame": 3046
+      },
+      {
+        "word": "Woods",
+        "startFrame": 3047,
+        "endFrame": 3056
+      },
+      {
+        "word": "the",
+        "startFrame": 3064,
+        "endFrame": 3066
+      },
+      {
+        "word": "interrealm",
+        "startFrame": 3067,
+        "endFrame": 3084
+      },
+      {
+        "word": "check",
+        "startFrame": 3084,
+        "endFrame": 3092
+      },
+      {
+        "word": "passes",
+        "startFrame": 3092,
+        "endFrame": 3108
+      },
+      {
+        "word": "and",
+        "startFrame": 3114,
+        "endFrame": 3117
+      },
+      {
+        "word": "the",
+        "startFrame": 3118,
+        "endFrame": 3120
+      },
+      {
+        "word": "quest",
+        "startFrame": 3120,
+        "endFrame": 3129
+      },
+      {
+        "word": "goes",
+        "startFrame": 3129,
+        "endFrame": 3136
+      },
+      {
+        "word": "live",
+        "startFrame": 3137,
+        "endFrame": 3148
+      }
+    ]
+  },
+  {
+    "id": "leaderboard",
+    "src": "audio/clips/vo_leaderboard.mp3",
+    "startFrame": 3438,
+    "durationSec": 19.6,
+    "words": [
+      {
+        "word": "Every",
+        "startFrame": 3441,
+        "endFrame": 3451
+      },
+      {
+        "word": "contribution",
+        "startFrame": 3451,
+        "endFrame": 3473
+      },
+      {
+        "word": "earns",
+        "startFrame": 3473,
+        "endFrame": 3481
+      },
+      {
+        "word": "transparent",
+        "startFrame": 3482,
+        "endFrame": 3500
+      },
+      {
+        "word": "Proof-of-Lore",
+        "startFrame": 3501,
+        "endFrame": 3520
+      },
+      {
+        "word": "on",
+        "startFrame": 3520,
+        "endFrame": 3522
+      },
+      {
+        "word": "the",
+        "startFrame": 3523,
+        "endFrame": 3525
+      },
+      {
+        "word": "leaderboard",
+        "startFrame": 3526,
+        "endFrame": 3543
+      },
+      {
+        "word": "five",
+        "startFrame": 3556,
+        "endFrame": 3565
+      },
+      {
+        "word": "points",
+        "startFrame": 3565,
+        "endFrame": 3575
+      },
+      {
+        "word": "per",
+        "startFrame": 3575,
+        "endFrame": 3581
+      },
+      {
+        "word": "entity",
+        "startFrame": 3581,
+        "endFrame": 3591
+      },
+      {
+        "word": "three",
+        "startFrame": 3601,
+        "endFrame": 3608
+      },
+      {
+        "word": "per",
+        "startFrame": 3608,
+        "endFrame": 3613
+      },
+      {
+        "word": "relation",
+        "startFrame": 3613,
+        "endFrame": 3627
+      },
+      {
+        "word": "fifteen",
+        "startFrame": 3638,
+        "endFrame": 3650
+      },
+      {
+        "word": "for",
+        "startFrame": 3651,
+        "endFrame": 3656
+      },
+      {
+        "word": "every",
+        "startFrame": 3658,
+        "endFrame": 3665
+      },
+      {
+        "word": "Canon",
+        "startFrame": 3665,
+        "endFrame": 3675
+      },
+      {
+        "word": "lock",
+        "startFrame": 3676,
+        "endFrame": 3684
+      },
+      {
+        "word": "and",
+        "startFrame": 3695,
+        "endFrame": 3698
+      },
+      {
+        "word": "one",
+        "startFrame": 3698,
+        "endFrame": 3702
+      },
+      {
+        "word": "for",
+        "startFrame": 3703,
+        "endFrame": 3706
+      },
+      {
+        "word": "curation",
+        "startFrame": 3707,
+        "endFrame": 3721
+      },
+      {
+        "word": "votes",
+        "startFrame": 3721,
+        "endFrame": 3732
+      },
+      {
+        "word": "And",
+        "startFrame": 3743,
+        "endFrame": 3748
+      },
+      {
+        "word": "because",
+        "startFrame": 3748,
+        "endFrame": 3757
+      },
+      {
+        "word": "Loreweave",
+        "startFrame": 3758,
+        "endFrame": 3768
+      },
+      {
+        "word": "exposes",
+        "startFrame": 3768,
+        "endFrame": 3786
+      },
+      {
+        "word": "deterministic",
+        "startFrame": 3786,
+        "endFrame": 3808
+      },
+      {
+        "word": "JSON",
+        "startFrame": 3808,
+        "endFrame": 3826
+      },
+      {
+        "word": "Markdown",
+        "startFrame": 3834,
+        "endFrame": 3849
+      },
+      {
+        "word": "and",
+        "startFrame": 3858,
+        "endFrame": 3861
+      },
+      {
+        "word": "one-hop",
+        "startFrame": 3862,
+        "endFrame": 3873
+      },
+      {
+        "word": "context",
+        "startFrame": 3873,
+        "endFrame": 3888
+      },
+      {
+        "word": "routes",
+        "startFrame": 3888,
+        "endFrame": 3899
+      },
+      {
+        "word": "AI",
+        "startFrame": 3906,
+        "endFrame": 3916
+      },
+      {
+        "word": "agents",
+        "startFrame": 3917,
+        "endFrame": 3930
+      },
+      {
+        "word": "and",
+        "startFrame": 3931,
+        "endFrame": 3936
+      },
+      {
+        "word": "gnomcp",
+        "startFrame": 3936,
+        "endFrame": 3944
+      },
+      {
+        "word": "tools",
+        "startFrame": 3945,
+        "endFrame": 3954
+      },
+      {
+        "word": "can",
+        "startFrame": 3954,
+        "endFrame": 3961
+      },
+      {
+        "word": "read",
+        "startFrame": 3961,
+        "endFrame": 3966
+      },
+      {
+        "word": "official",
+        "startFrame": 3967,
+        "endFrame": 3978
+      },
+      {
+        "word": "world",
+        "startFrame": 3978,
+        "endFrame": 3987
+      },
+      {
+        "word": "truth",
+        "startFrame": 3987,
+        "endFrame": 3997
+      },
+      {
+        "word": "without",
+        "startFrame": 3997,
+        "endFrame": 4006
+      },
+      {
+        "word": "hallucinating",
+        "startFrame": 4007,
+        "endFrame": 4026
+      }
+    ]
+  },
+  {
+    "id": "outro",
+    "src": "audio/clips/vo_outro.mp3",
+    "startFrame": 4278,
+    "durationSec": 12.3,
+    "words": [
+      {
+        "word": "Every",
+        "startFrame": 4281,
+        "endFrame": 4290
+      },
+      {
+        "word": "world",
+        "startFrame": 4290,
+        "endFrame": 4300
+      },
+      {
+        "word": "persistent",
+        "startFrame": 4300,
+        "endFrame": 4319
+      },
+      {
+        "word": "Every",
+        "startFrame": 4329,
+        "endFrame": 4339
+      },
+      {
+        "word": "link",
+        "startFrame": 4339,
+        "endFrame": 4345
+      },
+      {
+        "word": "deterministic",
+        "startFrame": 4345,
+        "endFrame": 4367
+      },
+      {
+        "word": "Every",
+        "startFrame": 4378,
+        "endFrame": 4387
+      },
+      {
+        "word": "Canon",
+        "startFrame": 4388,
+        "endFrame": 4397
+      },
+      {
+        "word": "entry",
+        "startFrame": 4398,
+        "endFrame": 4407
+      },
+      {
+        "word": "locked",
+        "startFrame": 4407,
+        "endFrame": 4415
+      },
+      {
+        "word": "on",
+        "startFrame": 4415,
+        "endFrame": 4418
+      },
+      {
+        "word": "Gno",
+        "startFrame": 4419,
+        "endFrame": 4423
+      },
+      {
+        "word": ".",
+        "startFrame": 4423,
+        "endFrame": 4430
+      },
+      {
+        "word": "land",
+        "startFrame": 4430,
+        "endFrame": 4442
+      },
+      {
+        "word": "Try",
+        "startFrame": 4453,
+        "endFrame": 4461
+      },
+      {
+        "word": "it",
+        "startFrame": 4462,
+        "endFrame": 4465
+      },
+      {
+        "word": "live",
+        "startFrame": 4465,
+        "endFrame": 4473
+      },
+      {
+        "word": "at",
+        "startFrame": 4473,
+        "endFrame": 4476
+      },
+      {
+        "word": "bobo2005",
+        "startFrame": 4477,
+        "endFrame": 4517
+      },
+      {
+        "word": "dot",
+        "startFrame": 4517,
+        "endFrame": 4524
+      },
+      {
+        "word": "github",
+        "startFrame": 4524,
+        "endFrame": 4533
+      },
+      {
+        "word": "dot",
+        "startFrame": 4533,
+        "endFrame": 4539
+      },
+      {
+        "word": "io",
+        "startFrame": 4539,
+        "endFrame": 4547
+      },
+      {
+        "word": "slash",
+        "startFrame": 4548,
+        "endFrame": 4559
+      },
+      {
+        "word": "loreweave",
+        "startFrame": 4560,
+        "endFrame": 4575
+      },
+      {
+        "word": "Loreweave",
+        "startFrame": 4585,
+        "endFrame": 4598
+      },
+      {
+        "word": "write",
+        "startFrame": 4600,
+        "endFrame": 4611
+      },
+      {
+        "word": "vote",
+        "startFrame": 4619,
+        "endFrame": 4627
+      },
+      {
+        "word": "lock",
+        "startFrame": 4637,
+        "endFrame": 4647
+      }
+    ]
+  }
+]

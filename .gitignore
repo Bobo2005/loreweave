@@ -1,6 +1,14 @@
 # Local Gno upstream package cache for offline Windows gno test
 .gno-deps/
 
+# Demo video build caches, rendered videos & generated audio
+.remotion/
+*.mp4
+demo-video/node_modules/
+demo-video/build/
+demo-video/review-frames/
+demo-video/public/audio/
+
 # OS / Editor artifacts
 .DS_Store
 Thumbs.db
