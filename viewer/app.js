@@ -176,11 +176,7 @@
     return new TextDecoder("utf-8").decode(bytes);
   }
 
-  async function queryRenderFor(realmPath, renderPath) {
-    const cleanRealm = String(realmPath || "").replace(/\/+$/, "");
-    const fullQuery = renderPath ? `${cleanRealm}:${renderPath}` : `${cleanRealm}:`;
-    const endpoint = config.rpcUrl.replace(/\/+$/, "");
-
+  async function queryRenderAt(endpoint, fullQuery) {
     const payload = {
       jsonrpc: "2.0",
       id: Date.now(),
@@ -226,6 +222,26 @@
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  async function queryRenderFor(realmPath, renderPath) {
+    const cleanRealm = String(realmPath || "").replace(/\/+$/, "");
+    const fullQuery = renderPath ? `${cleanRealm}:${renderPath}` : `${cleanRealm}:`;
+    const primary = config.rpcUrl.replace(/\/+$/, "");
+    const endpoints = [primary];
+    if (!params.get("rpc") && primary === DEFAULTS.rpc) {
+      endpoints.push("https://rpc.latest.testnets.gno.land:443");
+    }
+
+    let lastErr = null;
+    for (const ep of endpoints) {
+      try {
+        return await queryRenderAt(ep, fullQuery);
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error("RPC unreachable");
   }
 
   function queryRender(renderPath) {
